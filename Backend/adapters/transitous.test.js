@@ -6,7 +6,10 @@ import {
   normalizeDepartures,
   normalizeJourneys,
   normalizeTrip,
+  normalizeNearbyStops,
+  normalizeReachable,
   excludedProducts,
+  productsFilter,
 } from './transitous.js';
 import { simplifyIndices, nearestIndex } from './polyline.js';
 
@@ -288,5 +291,115 @@ describe('normalizeTrip — polyline downsampling', () => {
 
   it('leaves a tiny polyline alone', () => {
     expect(simplifyIndices([[0, 0], [1, 1]], { toleranceM: 30 })).toEqual([0, 1]);
+  });
+});
+
+// Synthetic fixtures: real stop names and coordinates taken from the saved
+// Transitous responses above, arranged in the shape the MOTIS OpenAPI schema
+// gives for map/stops (raw Place[]) and motis-fptf-client's reachableFrom.
+// The durations in synthetic-reachable.json are made up from distance — see
+// docs/data-sources.md. They test the adapters' logic, not upstream data.
+const mapStops = fixture('synthetic-map-stops.json');
+const reachable = fixture('synthetic-reachable.json');
+
+describe('productsFilter', () => {
+  it('is undefined when nothing is excluded, so the client defaults apply', () => {
+    expect(productsFilter({})).toBeUndefined();
+    expect(productsFilter({ bus: 'true' })).toBeUndefined();
+  });
+  it('turns "false" flags into the client\'s products option', () => {
+    expect(productsFilter({ bus: 'false', tram: 'false', suburban: 'true' })).toEqual({ bus: false, tram: false });
+  });
+});
+
+describe('normalizeJourneys — leg polylines', () => {
+  const longLine = {
+    type: 'FeatureCollection',
+    // 2,000 points along a straight east-west line: all but the ends are redundant.
+    features: Array.from({ length: 2000 }, (_, i) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [13 + i * 0.0005, 52.5] },
+    })),
+  };
+  const body = {
+    journeys: [{
+      legs: [{
+        origin: { location: { latitude: 52.5, longitude: 13 } },
+        destination: { location: { latitude: 52.5, longitude: 13.9995 } },
+        plannedDeparture: '2026-10-09T10:00:00Z', departure: '2026-10-09T10:00:00Z', departureDelay: 0,
+        plannedArrival: '2026-10-09T11:00:00Z', arrival: '2026-10-09T11:00:00Z', arrivalDelay: 0,
+        polyline: longLine,
+      }],
+    }],
+  };
+
+  it('downsamples each leg\'s shape before it is cached', () => {
+    const leg = normalizeJourneys(body).journeys[0].legs[0];
+    expect(leg.polyline.features.length).toBeLessThan(10);
+    expect(leg.polyline.features[0].geometry.coordinates).toEqual([13, 52.5]);
+  });
+
+  it('leaves legs without a shape alone', () => {
+    const out = normalizeJourneys(journeys);
+    expect(out.journeys.every((j) => j.legs.every((l) => l.polyline === undefined))).toBe(true);
+  });
+});
+
+describe('normalizeNearbyStops', () => {
+  const stops = normalizeNearbyStops(mapStops);
+
+  it('keeps one entry per station with an id, name, position and products', () => {
+    expect(stops.length).toBe(mapStops.length);
+    for (const s of stops) {
+      expect(typeof s.id).toBe('string');
+      expect(typeof s.name).toBe('string');
+      expect(typeof s.latitude).toBe('number');
+      expect(Array.isArray(s.products)).toBe(true);
+    }
+  });
+
+  it('maps MOTIS modes to the app\'s product ids, biggest first', () => {
+    const hbf = stops.find((s) => s.name === 'S+U Berlin Hauptbahnhof');
+    expect(hbf.products[0]).toBe('nationalExpress');
+    expect(hbf.products).toContain('bus');
+    expect(hbf.products).not.toContain(undefined);
+  });
+
+  it('puts the most important stops first', () => {
+    for (let i = 1; i < stops.length; i++) expect(stops[i - 1].importance).toBeGreaterThanOrEqual(stops[i].importance);
+  });
+
+  it('merges a parent and its platforms into one stop', () => {
+    const out = normalizeNearbyStops([
+      { name: 'A', stopId: 'a1', parentId: 'A', lat: 1, lon: 1, modes: ['BUS'] },
+      { name: 'A', stopId: 'a2', parentId: 'A', lat: 1, lon: 1, modes: ['TRAM'] },
+      { name: 'No position', stopId: 'x' },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0].products).toEqual(['tram', 'bus']);
+  });
+
+  it('answers an empty list for a non-array body', () => {
+    expect(normalizeNearbyStops(null)).toEqual([]);
+  });
+});
+
+describe('normalizeReachable', () => {
+  it('flattens the duration groups into points sorted by travel time', () => {
+    const out = normalizeReachable(reachable, { maxDuration: 60 });
+    expect(out.maxDuration).toBe(60);
+    expect(out.stops.length).toBeGreaterThan(20);
+    for (let i = 1; i < out.stops.length; i++) expect(out.stops[i - 1].duration).toBeLessThanOrEqual(out.stops[i].duration);
+  });
+
+  it('drops places beyond the limit', () => {
+    const out = normalizeReachable(reachable, { maxDuration: 15 });
+    expect(out.stops.every((s) => s.duration <= 15)).toBe(true);
+  });
+
+  it('keeps only the shortest time for a place listed more than once', () => {
+    const st = { type: 'station', id: 's', name: 'S', location: { latitude: 1, longitude: 2 } };
+    const out = normalizeReachable({ reachable: [{ duration: 12, stations: [st] }, { duration: 5, stations: [st] }] });
+    expect(out.stops).toEqual([{ id: 's', name: 'S', latitude: 1, longitude: 2, duration: 5 }]);
   });
 });

@@ -1,0 +1,741 @@
+[
+ {
+  "type": "STOP",
+  "name": "S+U Berlin Hauptbahnhof",
+  "stopId": "de-VBB_de:11000:900003201:3:55",
+  "lat": 52.52526,
+  "lon": 13.369313,
+  "importance": 1.3,
+  "modes": [
+   "SUBURBAN",
+   "BUS",
+   "TRAM",
+   "SUBWAY",
+   "REGIONAL_RAIL",
+   "HIGHSPEED_RAIL",
+   "LONG_DISTANCE"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Hauptbahnhof/Washingtonplatz (Berlin)",
+  "stopId": "de-VBB_de:11000:900003205::3",
+  "lat": 52.523293,
+  "lon": 13.370291,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Lehrter Str./Invalidenstr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900001204::1",
+  "lat": 52.52579000000001,
+  "lon": 13.365279000000001,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Clara-Jaschke-Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900003255::3",
+  "lat": 52.52514600000001,
+  "lon": 13.366224,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "TRAM"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Berlin Hbf (tief)",
+  "stopId": "sk-zsr_8098160",
+  "lat": 52.526443,
+  "lon": 13.369538000000002,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "LONG_DISTANCE"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Strausberg Stadt",
+  "stopId": "de-VBB_de:12064:900320002:1:50",
+  "lat": 52.57666,
+  "lon": 13.887953,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Hegermühle",
+  "stopId": "de-VBB_de:12064:900320003:1:50",
+  "lat": 52.548573000000005,
+  "lon": 13.866540000000002,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Strausberg Bhf",
+  "stopId": "de-VBB_de:12064:900320004:2:51",
+  "lat": 52.532204,
+  "lon": 13.833259,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Petershagen Nord",
+  "stopId": "de-VBB_de:12064:900320005:1:50",
+  "lat": 52.52888,
+  "lon": 13.789384,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Fredersdorf",
+  "stopId": "de-VBB_de:12064:900320006:1:51",
+  "lat": 52.52628,
+  "lon": 13.760457,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Neuenhagen (b Berlin)",
+  "stopId": "de-VBB_de:12064:900320007:1:50",
+  "lat": 52.52078,
+  "lon": 13.700394999999999,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Hoppegarten",
+  "stopId": "de-VBB_de:12064:900320008:1:51",
+  "lat": 52.518295,
+  "lon": 13.673932,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Birkenstein",
+  "stopId": "de-VBB_de:12064:900320026:1:50",
+  "lat": 52.515685999999995,
+  "lon": 13.647323999999998,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Mahlsdorf Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900176001:1:51",
+  "lat": 52.51214,
+  "lon": 13.610641,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Kaulsdorf (Berlin)",
+  "stopId": "de-VBB_de:11000:900175002:1:50",
+  "lat": 52.512165,
+  "lon": 13.590481,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Wuhletal (Berlin)",
+  "stopId": "de-VBB_de:11000:900175001:1:50",
+  "lat": 52.512768,
+  "lon": 13.575204000000001,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Biesdorf (Berlin)",
+  "stopId": "de-VBB_de:11000:900171001:1:50",
+  "lat": 52.513096,
+  "lon": 13.556379,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Friedrichsfelde Ost (Berlin)",
+  "stopId": "de-VBB_de:11000:900171002:1:51",
+  "lat": 52.514179999999996,
+  "lon": 13.519948,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Lichtenberg Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900160004:1:51",
+  "lat": 52.510303,
+  "lon": 13.497824999999999,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Nöldnerplatz (Berlin)",
+  "stopId": "de-VBB_de:11000:900160003:1:51",
+  "lat": 52.503879999999995,
+  "lon": 13.485281,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Ostkreuz Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900120003:3:55",
+  "lat": 52.503510000000006,
+  "lon": 13.468841,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Warschauer Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900120004:2:53",
+  "lat": 52.506405,
+  "lon": 13.450818,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Ostbahnhof (Berlin)",
+  "stopId": "de-VBB_de:11000:900120005:5:58",
+  "lat": 52.510715000000005,
+  "lon": 13.435552000000001,
+  "importance": 0.5857142857142856,
+  "modes": [
+   "SUBURBAN",
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Jannowitzbrücke (Berlin)",
+  "stopId": "de-VBB_de:11000:900100004:1:51",
+  "lat": 52.51425,
+  "lon": 13.419526000000001,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Alexanderplatz Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900100003:2:53",
+  "lat": 52.521587,
+  "lon": 13.411356999999999,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Hackescher Markt (Berlin)",
+  "stopId": "de-VBB_de:11000:900100002:1:51",
+  "lat": 52.522724000000004,
+  "lon": 13.402430000000003,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Friedrichstr. Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900100001:3:55",
+  "lat": 52.52046,
+  "lon": 13.387210999999999,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Bellevue (Berlin)",
+  "stopId": "de-VBB_de:11000:900003102:1:51",
+  "lat": 52.520010000000006,
+  "lon": 13.348100999999998,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Tiergarten (Berlin)",
+  "stopId": "de-VBB_de:11000:900003103:1:51",
+  "lat": 52.51443999999999,
+  "lon": 13.33642,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S+U Zoologischer Garten Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900023201:3:55",
+  "lat": 52.50707,
+  "lon": 13.331736000000001,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Savignyplatz (Berlin)",
+  "stopId": "de-VBB_de:11000:900024203:1:51",
+  "lat": 52.50511600000001,
+  "lon": 13.319066000000001,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Charlottenburg Bhf (Berlin)",
+  "stopId": "de-VBB_de:11000:900024101:4:57",
+  "lat": 52.50513500000001,
+  "lon": 13.304349,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Strausberg Nord",
+  "stopId": "de-VBB_de:12064:900320001:1:50",
+  "lat": 52.590294,
+  "lon": 13.908476,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "S Westkreuz (Berlin)",
+  "stopId": "de-VBB_de:11000:900024102:1:51",
+  "lat": 52.501015,
+  "lon": 13.284448,
+  "importance": 0.44285714285714284,
+  "modes": [
+   "SUBURBAN"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Luxemburger Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900009153::2",
+  "lat": 52.54434,
+  "lon": 13.355280000000002,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "U Amrumer Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900009101::3",
+  "lat": 52.54185999999999,
+  "lon": 13.349742,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Samoastr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900009154::1",
+  "lat": 52.541644999999995,
+  "lon": 13.354491000000001,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Kiautschoustr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900009155::1",
+  "lat": 52.541244999999996,
+  "lon": 13.357512000000002,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Fennbrücke (Berlin)",
+  "stopId": "de-VBB_de:11000:900001200::2",
+  "lat": 52.53811600000001,
+  "lon": 13.360942000000001,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Perleberger Brücke (Berlin)",
+  "stopId": "de-VBB_de:11000:900002204::2",
+  "lat": 52.535496,
+  "lon": 13.357839000000002,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Berlin, Kruppstraße",
+  "stopId": "de-VBB_de:11000:900002257::1",
+  "lat": 52.533504,
+  "lon": 13.359495000000003,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Poststadion (Berlin)",
+  "stopId": "de-VBB_de:11000:900002256::1",
+  "lat": 52.53005,
+  "lon": 13.362409000000003,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Seydlitzstr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900002255::1",
+  "lat": 52.526745000000005,
+  "lon": 13.364341,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Berlin, Invalidenpark",
+  "stopId": "de-VBB_de:11000:900100503::2",
+  "lat": 52.52866,
+  "lon": 13.376728,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Robert-Koch-Platz (Berlin)",
+  "stopId": "de-VBB_de:11000:900100036::2",
+  "lat": 52.52832000000001,
+  "lon": 13.380153,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Philippstr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900100508::1",
+  "lat": 52.52725,
+  "lon": 13.382996000000002,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Hannoversche Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900100506::7",
+  "lat": 52.527035000000005,
+  "lon": 13.386331,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Tucholskystr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900100510::3",
+  "lat": 52.52833600000001,
+  "lon": 13.393101,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "U Rosenthaler Platz (Berlin)",
+  "stopId": "de-VBB_de:11000:900100023::8",
+  "lat": 52.52966,
+  "lon": 13.402881,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "U Rosa-Luxemburg-Platz (Berlin)",
+  "stopId": "de-VBB_de:11000:900100016::6",
+  "lat": 52.528360000000006,
+  "lon": 13.410988,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Mollstr./Prenzlauer Allee (Berlin)",
+  "stopId": "de-VBB_de:11000:900110022::3",
+  "lat": 52.52621500000001,
+  "lon": 13.416649000000001,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Mollstr./Otto-Braun-Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900100040::2",
+  "lat": 52.525960000000005,
+  "lon": 13.421220999999997,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Am Friedrichshain (Berlin)",
+  "stopId": "de-VBB_de:11000:900110019::2",
+  "lat": 52.527378000000006,
+  "lon": 13.426247,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Weinstr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900120510::2",
+  "lat": 52.52588,
+  "lon": 13.428961999999999,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Platz der Vereinten Nationen (Berlin)",
+  "stopId": "de-VBB_de:11000:900120019::2",
+  "lat": 52.522830000000006,
+  "lon": 13.433656000000001,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Friedrichsberger Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900120525::1",
+  "lat": 52.521347,
+  "lon": 13.434966,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "U Strausberger Platz (Berlin)",
+  "stopId": "de-VBB_de:11000:900120006::4",
+  "lat": 52.51841,
+  "lon": 13.432926,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Singerstr. (Berlin)",
+  "stopId": "de-VBB_de:11000:900120022::2",
+  "lat": 52.514736,
+  "lon": 13.431757,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Andreasstr./Lange Str. (Berlin)",
+  "stopId": "de-VBB_de:11000:900120023::2",
+  "lat": 52.512226,
+  "lon": 13.430857999999999,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "Stralauer Platz (Berlin)",
+  "stopId": "de-VBB_de:11000:900120024::2",
+  "lat": 52.51088299999999,
+  "lon": 13.431004,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ },
+ {
+  "type": "STOP",
+  "name": "U Leopoldplatz (Berlin)",
+  "stopId": "de-VBB_de:11000:900009102::7",
+  "lat": 52.546722,
+  "lon": 13.359436000000004,
+  "importance": 0.14285714285714285,
+  "modes": [
+   "BUS"
+  ],
+  "tz": "Europe/Berlin"
+ }
+]

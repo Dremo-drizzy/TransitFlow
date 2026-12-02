@@ -1,0 +1,767 @@
+{
+ "reachable": [
+  {
+   "duration": 2,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900003201:3:55",
+     "name": "S+U Berlin Hauptbahnhof",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900003201:3:55",
+      "latitude": 52.52526,
+      "longitude": 13.369313
+     }
+    },
+    {
+     "type": "station",
+     "id": "sk-zsr_8098160",
+     "name": "Berlin Hbf (tief)",
+     "location": {
+      "type": "location",
+      "id": "sk-zsr_8098160",
+      "latitude": 52.526443,
+      "longitude": 13.369538000000002
+     }
+    }
+   ]
+  },
+  {
+   "duration": 3,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900003205::3",
+     "name": "S+U Hauptbahnhof/Washingtonplatz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900003205::3",
+      "latitude": 52.523293,
+      "longitude": 13.370291
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900001204::1",
+     "name": "Lehrter Str./Invalidenstr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900001204::1",
+      "latitude": 52.52579000000001,
+      "longitude": 13.365279000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900003255::3",
+     "name": "Clara-Jaschke-Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900003255::3",
+      "latitude": 52.52514600000001,
+      "longitude": 13.366224
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900002255::1",
+     "name": "Seydlitzstr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900002255::1",
+      "latitude": 52.526745000000005,
+      "longitude": 13.364341
+     }
+    }
+   ]
+  },
+  {
+   "duration": 4,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900002256::1",
+     "name": "Poststadion (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900002256::1",
+      "latitude": 52.53005,
+      "longitude": 13.362409000000003
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100503::2",
+     "name": "Berlin, Invalidenpark",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100503::2",
+      "latitude": 52.52866,
+      "longitude": 13.376728
+     }
+    }
+   ]
+  },
+  {
+   "duration": 5,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100001:3:55",
+     "name": "S+U Friedrichstr. Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100001:3:55",
+      "latitude": 52.52046,
+      "longitude": 13.387210999999999
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900003102:1:51",
+     "name": "S Bellevue (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900003102:1:51",
+      "latitude": 52.520010000000006,
+      "longitude": 13.348100999999998
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100036::2",
+     "name": "Robert-Koch-Platz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100036::2",
+      "latitude": 52.52832000000001,
+      "longitude": 13.380153
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100508::1",
+     "name": "Philippstr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100508::1",
+      "latitude": 52.52725,
+      "longitude": 13.382996000000002
+     }
+    }
+   ]
+  },
+  {
+   "duration": 6,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100002:1:51",
+     "name": "S Hackescher Markt (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100002:1:51",
+      "latitude": 52.522724000000004,
+      "longitude": 13.402430000000003
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900002204::2",
+     "name": "Perleberger Brücke (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900002204::2",
+      "latitude": 52.535496,
+      "longitude": 13.357839000000002
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900002257::1",
+     "name": "Berlin, Kruppstraße",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900002257::1",
+      "latitude": 52.533504,
+      "longitude": 13.359495000000003
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100506::7",
+     "name": "Hannoversche Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100506::7",
+      "latitude": 52.527035000000005,
+      "longitude": 13.386331
+     }
+    }
+   ]
+  },
+  {
+   "duration": 7,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100003:2:53",
+     "name": "S+U Alexanderplatz Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100003:2:53",
+      "latitude": 52.521587,
+      "longitude": 13.411356999999999
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900003103:1:51",
+     "name": "S Tiergarten (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900003103:1:51",
+      "latitude": 52.51443999999999,
+      "longitude": 13.33642
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900001200::2",
+     "name": "Fennbrücke (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900001200::2",
+      "latitude": 52.53811600000001,
+      "longitude": 13.360942000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100510::3",
+     "name": "Tucholskystr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100510::3",
+      "latitude": 52.52833600000001,
+      "longitude": 13.393101
+     }
+    }
+   ]
+  },
+  {
+   "duration": 8,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900023201:3:55",
+     "name": "S+U Zoologischer Garten Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900023201:3:55",
+      "latitude": 52.50707,
+      "longitude": 13.331736000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900009155::1",
+     "name": "Kiautschoustr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900009155::1",
+      "latitude": 52.541244999999996,
+      "longitude": 13.357512000000002
+     }
+    }
+   ]
+  },
+  {
+   "duration": 9,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100004:1:51",
+     "name": "S+U Jannowitzbrücke (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100004:1:51",
+      "latitude": 52.51425,
+      "longitude": 13.419526000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900009153::2",
+     "name": "Luxemburger Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900009153::2",
+      "latitude": 52.54434,
+      "longitude": 13.355280000000002
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900009101::3",
+     "name": "U Amrumer Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900009101::3",
+      "latitude": 52.54185999999999,
+      "longitude": 13.349742
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900009154::1",
+     "name": "Samoastr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900009154::1",
+      "latitude": 52.541644999999995,
+      "longitude": 13.354491000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100023::8",
+     "name": "U Rosenthaler Platz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100023::8",
+      "latitude": 52.52966,
+      "longitude": 13.402881
+     }
+    }
+   ]
+  },
+  {
+   "duration": 10,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900024203:1:51",
+     "name": "S Savignyplatz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900024203:1:51",
+      "latitude": 52.50511600000001,
+      "longitude": 13.319066000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900009102::7",
+     "name": "U Leopoldplatz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900009102::7",
+      "latitude": 52.546722,
+      "longitude": 13.359436000000004
+     }
+    }
+   ]
+  },
+  {
+   "duration": 11,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120005:5:58",
+     "name": "S Ostbahnhof (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120005:5:58",
+      "latitude": 52.510715000000005,
+      "longitude": 13.435552000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900024101:4:57",
+     "name": "S Charlottenburg Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900024101:4:57",
+      "latitude": 52.50513500000001,
+      "longitude": 13.304349
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100016::6",
+     "name": "U Rosa-Luxemburg-Platz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100016::6",
+      "latitude": 52.528360000000006,
+      "longitude": 13.410988
+     }
+    }
+   ]
+  },
+  {
+   "duration": 12,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900110022::3",
+     "name": "Mollstr./Prenzlauer Allee (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900110022::3",
+      "latitude": 52.52621500000001,
+      "longitude": 13.416649000000001
+     }
+    }
+   ]
+  },
+  {
+   "duration": 13,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120004:2:53",
+     "name": "S+U Warschauer Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120004:2:53",
+      "latitude": 52.506405,
+      "longitude": 13.450818
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900100040::2",
+     "name": "Mollstr./Otto-Braun-Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900100040::2",
+      "latitude": 52.525960000000005,
+      "longitude": 13.421220999999997
+     }
+    }
+   ]
+  },
+  {
+   "duration": 14,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900024102:1:51",
+     "name": "S Westkreuz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900024102:1:51",
+      "latitude": 52.501015,
+      "longitude": 13.284448
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900110019::2",
+     "name": "Am Friedrichshain (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900110019::2",
+      "latitude": 52.527378000000006,
+      "longitude": 13.426247
+     }
+    }
+   ]
+  },
+  {
+   "duration": 15,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120510::2",
+     "name": "Weinstr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120510::2",
+      "latitude": 52.52588,
+      "longitude": 13.428961999999999
+     }
+    }
+   ]
+  },
+  {
+   "duration": 16,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120003:3:55",
+     "name": "S Ostkreuz Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120003:3:55",
+      "latitude": 52.503510000000006,
+      "longitude": 13.468841
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120019::2",
+     "name": "Platz der Vereinten Nationen (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120019::2",
+      "latitude": 52.522830000000006,
+      "longitude": 13.433656000000001
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120525::1",
+     "name": "Friedrichsberger Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120525::1",
+      "latitude": 52.521347,
+      "longitude": 13.434966
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120006::4",
+     "name": "U Strausberger Platz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120006::4",
+      "latitude": 52.51841,
+      "longitude": 13.432926
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120022::2",
+     "name": "Singerstr. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120022::2",
+      "latitude": 52.514736,
+      "longitude": 13.431757
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120023::2",
+     "name": "Andreasstr./Lange Str. (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120023::2",
+      "latitude": 52.512226,
+      "longitude": 13.430857999999999
+     }
+    },
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900120024::2",
+     "name": "Stralauer Platz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900120024::2",
+      "latitude": 52.51088299999999,
+      "longitude": 13.431004
+     }
+    }
+   ]
+  },
+  {
+   "duration": 18,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900160003:1:51",
+     "name": "S Nöldnerplatz (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900160003:1:51",
+      "latitude": 52.503879999999995,
+      "longitude": 13.485281
+     }
+    }
+   ]
+  },
+  {
+   "duration": 19,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900160004:1:51",
+     "name": "S+U Lichtenberg Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900160004:1:51",
+      "latitude": 52.510303,
+      "longitude": 13.497824999999999
+     }
+    }
+   ]
+  },
+  {
+   "duration": 22,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900171002:1:51",
+     "name": "S Friedrichsfelde Ost (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900171002:1:51",
+      "latitude": 52.514179999999996,
+      "longitude": 13.519948
+     }
+    }
+   ]
+  },
+  {
+   "duration": 26,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900171001:1:50",
+     "name": "S Biesdorf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900171001:1:50",
+      "latitude": 52.513096,
+      "longitude": 13.556379
+     }
+    }
+   ]
+  },
+  {
+   "duration": 29,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900175001:1:50",
+     "name": "S+U Wuhletal (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900175001:1:50",
+      "latitude": 52.512768,
+      "longitude": 13.575204000000001
+     }
+    }
+   ]
+  },
+  {
+   "duration": 31,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900175002:1:50",
+     "name": "S Kaulsdorf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900175002:1:50",
+      "latitude": 52.512165,
+      "longitude": 13.590481
+     }
+    }
+   ]
+  },
+  {
+   "duration": 33,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:11000:900176001:1:51",
+     "name": "S Mahlsdorf Bhf (Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:11000:900176001:1:51",
+      "latitude": 52.51214,
+      "longitude": 13.610641
+     }
+    }
+   ]
+  },
+  {
+   "duration": 38,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:12064:900320026:1:50",
+     "name": "S Birkenstein",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:12064:900320026:1:50",
+      "latitude": 52.515685999999995,
+      "longitude": 13.647323999999998
+     }
+    }
+   ]
+  },
+  {
+   "duration": 41,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:12064:900320008:1:51",
+     "name": "S Hoppegarten",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:12064:900320008:1:51",
+      "latitude": 52.518295,
+      "longitude": 13.673932
+     }
+    }
+   ]
+  },
+  {
+   "duration": 45,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:12064:900320007:1:50",
+     "name": "S Neuenhagen (b Berlin)",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:12064:900320007:1:50",
+      "latitude": 52.52078,
+      "longitude": 13.700394999999999
+     }
+    }
+   ]
+  },
+  {
+   "duration": 52,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:12064:900320006:1:51",
+     "name": "S Fredersdorf",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:12064:900320006:1:51",
+      "latitude": 52.52628,
+      "longitude": 13.760457
+     }
+    }
+   ]
+  },
+  {
+   "duration": 56,
+   "stations": [
+    {
+     "type": "station",
+     "id": "de-VBB_de:12064:900320005:1:50",
+     "name": "S Petershagen Nord",
+     "location": {
+      "type": "location",
+      "id": "de-VBB_de:12064:900320005:1:50",
+      "latitude": 52.52888,
+      "longitude": 13.789384
+     }
+    }
+   ]
+  }
+ ],
+ "realtimeDataUpdatedAt": null
+}
