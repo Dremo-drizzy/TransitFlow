@@ -33,6 +33,8 @@ export default function TransNavbar() {
           <Nav className="main-nav ms-auto gap-3">
             <Nav.Link as={NavLink} to="/">Home</Nav.Link>
             <Nav.Link as={NavLink} to="/plan">Plan</Nav.Link>
+            <Nav.Link as={NavLink} to="/explore">Explore</Nav.Link>
+            <Nav.Link as={NavLink} to="/reach">Travel time</Nav.Link>
             <Nav.Link as={NavLink} to="/commutes">Commutes</Nav.Link>
           </Nav>
 

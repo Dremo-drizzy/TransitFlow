@@ -27,7 +27,7 @@ import {
 } from './adapters/transitous.js';
 
 const USER_AGENT =
-  process.env.USER_AGENT || 'TransitFlow/2.0 (+https://github.com/Dremo-drizzy/German-Api-project)';
+  process.env.USER_AGENT || 'TransitFlow/3.0 (+https://github.com/Dremo-drizzy/TransitFlow)';
 const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 12_000);
 
 // enrichStations would attach DB station data (including EVA numbers) to
