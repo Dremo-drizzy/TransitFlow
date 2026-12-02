@@ -1,14 +1,8 @@
 import { useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Polyline, Marker, useMap } from 'react-leaflet';
+import { Polyline, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import BaseMap, { FitBounds } from './map/BaseMap';
 import '../css/TripMap.css';
-
-// Standard OpenStreetMap raster tiles: no API key, and attribution is required by
-// the OSM tile usage policy. They are light by default; TripMap.css darkens only
-// the tile layer so the route, markers and controls keep their own colours.
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 // Leaflet's SVG renderer sets a path's stroke as a plain XML attribute, not
 // a style property — a CSS custom property in pathOptions.color would never
@@ -38,16 +32,6 @@ function vehicleDivIcon(label) {
     html: `<span class="tf-vehicle-marker-pill">${escapeHtml(label)}</span>`,
     iconSize: [0, 0],
   });
-}
-
-// MapContainer's center/zoom props are read once at mount and ignored after
-// — the only way to change the view post-mount is useMap() from a child.
-function FitBounds({ bounds }) {
-  const map = useMap();
-  useEffect(() => {
-    if (bounds && bounds.length > 0) map.fitBounds(bounds, { padding: [32, 32] });
-  }, [map, bounds]);
-  return null;
 }
 
 function PanToStop({ stop }) {
@@ -94,8 +78,7 @@ export default function TripMap({ stopovers, polyline, lineName, vehicle, select
 
   return (
     <div className="trip-map">
-      <MapContainer center={[origin.lat, origin.lon]} zoom={9} scrollWheelZoom={false}>
-        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
+      <BaseMap center={[origin.lat, origin.lon]} zoom={9} scrollWheelZoom={false} label="Route map">
         <FitBounds bounds={bounds} />
         <PanToStop stop={selectedStop} />
 
@@ -110,7 +93,7 @@ export default function TripMap({ stopovers, polyline, lineName, vehicle, select
         {vehicle?.position && (
           <Marker position={[vehicle.position.lat, vehicle.position.lon]} icon={vehicleIcon} />
         )}
-      </MapContainer>
+      </BaseMap>
     </div>
   );
 }

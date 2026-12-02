@@ -23,6 +23,18 @@
    * at 4.65:1) with a real margin, not just barely. */
   --tf-muted: #7e8794;       /* labels, column headers */
 
+  /* Transport-mode colours — mirrored from utils/modes.js, which is the
+   * source of truth (Leaflet needs them as plain hex in JS). */
+  --mode-ice: #f1f5f9;
+  --mode-ic: #fb923c;
+  --mode-regional: #a78bfa;
+  --mode-s: #34d399;
+  --mode-u: #60a5fa;
+  --mode-tram: #f87171;
+  --mode-bus: #2dd4bf;
+  --mode-ferry: #38bdf8;
+  --mode-walk: #7e8794;
+
   --tf-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tf-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
