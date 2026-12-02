@@ -52,6 +52,13 @@ body::before {
   padding-bottom: 8%;
 }
 
+/* Map-first pages (planner, Explore, travel time) fill the window under the
+ * navbar edge to edge, instead of sitting in the padded content column. */
+.app-wrapper.app-fullbleed {
+  padding-top: var(--tf-nav-h);
+  padding-bottom: 0;
+}
+
 /* ── Typography ────────────────────────────────────────── */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--tf-font-mono);
@@ -366,4 +373,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 @media (max-width: 768px) {
   body { padding-top: 60px; }
+  /* The body already clears the navbar here; don't clear it twice. */
+  .app-wrapper.app-fullbleed { padding-top: 0; }
 }

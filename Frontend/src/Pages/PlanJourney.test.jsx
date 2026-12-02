@@ -51,3 +51,41 @@ describe('PlanJourney', () => {
     expect(lastParams()).toMatchObject({ from: 'A', to: 'B', departure: '2026-11-08T14:11:00.000Z' });
   });
 });
+
+describe('PlanJourney — options', () => {
+  beforeEach(() => {
+    vi.mocked(useJourneys).mockReset();
+    vi.mocked(useJourneys).mockReturnValue({ data: undefined, isLoading: false, error: null });
+  });
+
+  it('sends mode filters and step-free routing with the next search', () => {
+    renderPlan();
+    fireEvent.click(screen.getByRole('button', { name: /ICE/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /wheelchair/i }));
+    fireEvent.click(screen.getByRole('button', { name: /search journeys/i }));
+    const params = lastParams();
+    expect(params.accessibility).toBe(true);
+    // "Only ICE" means every other product is excluded.
+    expect(params.products).toMatchObject({ bus: false, suburban: false });
+    expect(params.products.nationalExpress).toBeUndefined();
+  });
+
+  it('shows a result per journey with its line and a selectable summary', () => {
+    const at = (m) => new Date(Date.now() + m * 60_000).toISOString();
+    vi.mocked(useJourneys).mockReturnValue({
+      data: {
+        journeys: [{
+          refreshToken: 'r1',
+          duration: 3600,
+          legs: [{ tripId: 't', line: { name: 'ICE 1', product: 'nationalExpress' }, origin: { name: 'A' }, destination: { name: 'B' }, plannedDeparture: at(10), departure: at(10), departureDelay: 0, plannedArrival: at(70), arrival: at(70) }],
+        }],
+      },
+      isLoading: false,
+      error: null,
+    });
+    renderPlan();
+    const summary = screen.getByRole('button', { name: /direct, via ICE 1/i });
+    expect(summary).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Leaves in 10 min/)).toBeInTheDocument();
+  });
+});

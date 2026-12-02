@@ -20,11 +20,14 @@ import {
   normalizeDepartures,
   normalizeJourneys,
   normalizeTrip,
+  normalizeNearbyStops,
+  normalizeReachable,
   excludedProducts,
+  productsFilter,
 } from './adapters/transitous.js';
 
 const USER_AGENT =
-  process.env.USER_AGENT || 'TransitFlow/2.0 (+https://github.com/Dremo-drizzy/German-Api-project)';
+  process.env.USER_AGENT || 'TransitFlow/3.0 (+https://github.com/Dremo-drizzy/TransitFlow)';
 const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 12_000);
 
 // enrichStations would attach DB station data (including EVA numbers) to
@@ -33,6 +36,22 @@ const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 12_000);
 // coordinates, not EVA numbers — so it stays off.
 let client;
 const getClient = () => (client ??= createClient(profile, USER_AGENT, { enrichStations: false }));
+
+// map/stops has no wrapper in motis-fptf-client, so it is called directly,
+// with the same base URL and the same identifying User-Agent.
+async function fetchMapStops({ minLat, minLon, maxLat, maxLon }) {
+  const url = new URL('/api/v6/map/stops', profile.baseUrl);
+  // MOTIS names the corners "max = upper left" and "min = lower right".
+  url.searchParams.set('max', `${maxLat},${minLon}`);
+  url.searchParams.set('min', `${minLat},${maxLon}`);
+  url.searchParams.set('grouped', 'true');
+  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw { error: body?.error || `map/stops answered ${res.status}` };
+  }
+  return res.json();
+}
 
 /** An error that already knows which HTTP status the proxy should answer with. */
 export class SourceError extends Error {
@@ -109,10 +128,36 @@ export const source = {
       normalizeDepartures(body, { exclude: excludedProducts(query) })
     ),
 
-  journeys: ({ from, to, departure, results, transfers, accessibility }) =>
+  journeys: ({ from, to, departure, results, transfers, accessibility, earlierThan, laterThan, query }) =>
     call((c) =>
-      c.journeys(from, to, defined({ results, departure: toDate(departure), transfers, accessibility }))
+      c.journeys(
+        from,
+        to,
+        defined({
+          results,
+          // A page cursor and a departure time are mutually exclusive.
+          departure: earlierThan || laterThan ? undefined : toDate(departure),
+          earlierThan,
+          laterThan,
+          transfers,
+          accessibility,
+          products: productsFilter(query),
+          // The request reads `polyline`, the parser reads `polylines`.
+          polyline: true,
+          polylines: true,
+        })
+      )
     ).then(normalizeJourneys),
+
+  nearbyStops: (bbox) => call(() => fetchMapStops(bbox)).then(normalizeNearbyStops),
+
+  reachable: ({ latitude, longitude, maxDuration, when, query }) =>
+    call((c) =>
+      c.reachableFrom(
+        { type: 'location', latitude, longitude, address: `${latitude},${longitude}` },
+        defined({ maxDuration, when: toDate(when), products: productsFilter(query), maxTransfers: 5 })
+      )
+    ).then((body) => normalizeReachable(body, { maxDuration })),
 
   trip: ({ id, stopovers, polyline }) =>
     call((c) => c.trip(id, defined({ stopovers, polyline }))).then((body) => normalizeTrip(body)),

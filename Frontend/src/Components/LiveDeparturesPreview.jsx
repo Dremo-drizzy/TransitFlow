@@ -6,6 +6,7 @@ import { useResolvedStation } from '../hooks/useResolvedStation';
 import { getUserLocation, formatTime, displayTime, departureKey, sortByShownTime } from '../utils/transportUtils';
 import { nearestStation } from '../utils/stations';
 import { MAJOR_STATIONS } from '../data/majorStations';
+import LinePill from './ui/LinePill';
 import '../css/LiveDeparturesPreview.css';
 
 // Looked up by name, never by a hard-coded id: station ids differ between
@@ -121,7 +122,7 @@ export default function LiveDeparturesPreview() {
             {/* The real time when there is one — the list is sorted by it. */}
             <div className="departure-time">{formatTime(displayTime(dep.plannedWhen, dep.when, dep.cancelled).time)}</div>
             <div className="departure-line">
-              {dep.line?.name || dep.tripId}
+              <LinePill product={dep.line?.product} name={dep.line?.name || dep.tripId} size="sm" />
             </div>
             <div className="departure-direction">{dep.direction}</div>
             <div className="departure-platform">{dep.platform || '—'}</div>

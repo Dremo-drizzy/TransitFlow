@@ -208,3 +208,14 @@ The split is partly a terms-of-use decision, not only a technical one: Transitou
 - Partial cancellations: a trip not itself cancelled had 3 cancelled stopovers.
 - Unpredicted departures have `when === plannedWhen`, not `when: null`.
 - Journeys have no `duration`.
+
+---
+
+## Phase 3 additions — synthetic fixtures (not observed data)
+
+Phase 3 added two endpoints the app had not used before: MOTIS `map/stops` (behind `/api/stops/nearby`) and `one-to-all`, through motis-fptf-client's `reachableFrom` (behind `/api/reachable`). The environment Phase 3 was built in could not reach `api.transitous.org`, so **no real response has been captured for either yet.**
+
+- `Backend/fixtures/synthetic-map-stops.json` — 61 **real** Berlin stops (names, ids, coordinates and products taken from the saved departures, trip and journey fixtures), arranged as raw MOTIS `Place` objects following the MOTIS OpenAPI schema (`stopId`, `parentId`, `lat`, `lon`, `importance`, `modes`). The `importance` values are invented.
+- `Backend/fixtures/synthetic-reachable.json` — the same stops in `reachableFrom`'s output shape (`{ reachable: [{ duration, stations }] }`), with **durations made up from straight-line distance to Berlin Hbf**. They exercise the adapter; they say nothing about real travel times.
+
+Both should be replaced with captured responses — and the adapters re-checked against them — the first time the app runs against the live API. Journeys now also request leg geometry (`detailedLegs`); the saved journeys fixture predates that and has no leg polylines, so the planner's map falls back to straight lines between a leg's stops when a shape is missing.

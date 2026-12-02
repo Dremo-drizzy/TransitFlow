@@ -57,8 +57,21 @@ const cache = new TtlCache({ maxEntries: 500 });
  * normalised before it is cached, so the cache only ever stores clean,
  * downsampled responses.
  * ------------------------------------------------------------------ */
+// Expensive routes carry their own, lower, per-client limit on top of the
+// global one above.
+const routeLimiter = (route) =>
+  route.rateLimitPerMinute
+    ? rateLimit({
+        windowMs: 60_000,
+        limit: route.rateLimitPerMinute,
+        standardHeaders: "draft-7",
+        legacyHeaders: false,
+        message: { error: "Too many requests for this feature. Try again in a minute." },
+      })
+    : (_req, _res, next) => next();
+
 for (const route of ROUTES) {
-  app.get(route.path, async (req, res) => {
+  app.get(route.path, routeLimiter(route), async (req, res) => {
     let params;
     try {
       params = readParams(route, req);

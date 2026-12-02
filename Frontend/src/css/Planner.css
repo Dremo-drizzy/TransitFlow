@@ -1,0 +1,269 @@
+/* ── Journey result card ──────────────────────────────── */
+.jr {
+  position: relative;
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+  animation: jrIn 0.32s var(--ease) both;
+}
+@keyframes jrIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jr { animation: none; }
+}
+.jr:hover { border-color: var(--tf-amber-dim); }
+.jr-selected,
+.jr-selected:hover {
+  border-color: var(--tf-amber);
+  background: linear-gradient(to right, rgba(255, 179, 2, 0.07), transparent 60%), var(--tf-housing);
+}
+.jr-selected::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: var(--tf-amber);
+}
+.jr-cancelled { opacity: 0.8; }
+
+.jr-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0.95rem 1.05rem 0.75rem;
+  cursor: pointer;
+}
+.jr-summary > span { display: flex; }
+.jr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.jr-row-bottom { align-items: flex-end; }
+
+.jr-times {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.jr-time {
+  font-family: var(--tf-font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tf-text);
+  letter-spacing: -0.01em;
+}
+.jr-selected .jr-time:first-child { color: var(--tf-amber); }
+.jr-planned {
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  color: var(--tf-muted);
+  text-decoration: line-through;
+}
+.jr-arrow { color: var(--tf-muted); }
+
+.jr-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  font-family: var(--tf-font-mono);
+  white-space: nowrap;
+}
+.jr-duration { font-size: 0.95rem; font-weight: 700; color: var(--tf-text); }
+.jr-changes { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tf-muted); }
+
+.jr-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.jr-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+.jr-flag {
+  font-family: var(--tf-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.jr-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--tf-edge);
+  color: var(--tf-muted);
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem;
+  cursor: pointer;
+  transition: var(--tr);
+}
+.jr-expand:hover { color: var(--tf-amber); background: var(--tf-flap); }
+.jr-expand svg { transition: transform 0.2s var(--ease); }
+.jr-chev-up { transform: rotate(180deg); }
+
+.jr-details {
+  border-top: 1px solid var(--tf-edge);
+  padding: 0.9rem 1.05rem 0.6rem;
+  background: rgba(8, 9, 11, 0.5);
+}
+
+/* ── Timeline bar ─────────────────────────────────────── */
+.timeline-bar {
+  position: relative;
+  display: block;
+  height: 22px;
+  background:
+    repeating-linear-gradient(to right, var(--tf-edge) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat;
+}
+.timeline-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 1px solid;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.timeline-seg-walk {
+  top: 9px;
+  bottom: 9px;
+  border: 0;
+  background: radial-gradient(circle, currentColor 1.2px, transparent 1.6px) 0 50% / 6px 4px repeat-x;
+}
+.timeline-seg-label {
+  font-family: var(--tf-font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding: 0 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Itinerary (expanded details) ─────────────────────── */
+.itin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.itin-leg {
+  display: grid;
+  grid-template-columns: 3.4rem 4px 1fr;
+  gap: 0 0.8rem;
+}
+.itin-time {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--tf-font-mono);
+  font-size: 0.78rem;
+  padding: 0.35rem 0;
+  text-align: right;
+}
+.itin-time-main { font-weight: 700; color: var(--tf-text); }
+.itin-time-end { color: var(--tf-muted); }
+.itin-planned { font-size: 0.64rem; color: var(--tf-muted); text-decoration: line-through; }
+.itin-rail { border-radius: 2px; margin: 0.4rem 0; }
+.itin-rail-walk {
+  background: radial-gradient(circle, currentColor 1.3px, transparent 1.7px) 50% 0 / 4px 6px repeat-y;
+}
+.itin-body {
+  display: block;
+  padding: 0.35rem 0 0.9rem;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.itin-body-link { position: relative; }
+.itin-body-link:hover .itin-stop-name { color: var(--tf-amber); }
+.itin-open {
+  position: absolute;
+  right: 0;
+  bottom: 0.9rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tf-amber);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.itin-body-link:hover .itin-open,
+.itin-body-link:focus-visible .itin-open { opacity: 1; }
+.itin-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.itin-direction { font-size: 0.78rem; color: var(--tf-muted); }
+.itin-status {
+  margin-left: auto;
+  font-family: var(--tf-font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.itin-stop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.itin-stop-name { color: var(--tf-text); font-weight: 600; transition: color 0.15s; }
+.itin-platform {
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  color: var(--tf-muted);
+  border: 1px solid var(--tf-edge);
+  padding: 0.05rem 0.35rem;
+  white-space: nowrap;
+}
+.itin-ride {
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  color: var(--tf-muted);
+  margin: 0.3rem 0;
+}
+.itin-leg-walk .itin-body { padding: 0.6rem 0 0.9rem; }
+.itin-leg-walk .itin-time { justify-content: center; color: var(--tf-muted); }
+.itin-walk-text {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--tf-muted);
+}
+.itin-leg-cancelled .itin-stop-name { text-decoration: line-through; color: var(--tf-muted); }

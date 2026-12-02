@@ -41,6 +41,13 @@
     grid-template-columns: 1.4fr 1fr;
     align-items: start;
   }
+  /* The map stays in view beside a long stop list, instead of sitting at
+   * the top of a page that scrolls on for 30 stops below it. */
+  .trip-detail-layout > .trip-map {
+    position: sticky;
+    top: calc(var(--tf-nav-h) + 1rem);
+    height: min(640px, calc(100vh - var(--tf-nav-h) - 2rem));
+  }
 }
 
 .trip-detail-message {

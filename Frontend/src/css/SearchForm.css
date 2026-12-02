@@ -1,19 +1,74 @@
-.search-form-card {
-  margin-bottom: 1.25rem;
-}
-
-.search-form-card .card-body {
-  padding: 1.25rem;
-}
-
-.swap-col {
+.search-panel {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  gap: 0.95rem;
 }
 
-@media (max-width: 576px) {
-  .swap-col {
-    justify-content: flex-start;
-  }
+.search-panel-stations {
+  display: grid;
+  grid-template-columns: 14px 1fr 38px;
+  gap: 0.7rem;
+  align-items: stretch;
+}
+
+/* From/to drawn as a little route: a dot, a line, a square. */
+.search-panel-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.35rem 0 1.05rem;
+}
+.search-panel-dot { width: 10px; height: 10px; flex-shrink: 0; }
+.search-panel-dot-from { border-radius: 50%; background: var(--tf-amber); box-shadow: 0 0 0 3px rgba(255, 179, 2, 0.2); }
+.search-panel-dot-to { background: var(--tf-text); }
+.search-panel-line {
+  flex: 1;
+  width: 2px;
+  margin: 4px 0;
+  background: repeating-linear-gradient(to bottom, var(--tf-muted) 0 3px, transparent 3px 7px);
+}
+
+.search-panel-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.search-panel-swap {
+  align-self: center;
+  margin-top: 1.3rem;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tf-amber);
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  cursor: pointer;
+  transition: var(--tr);
+}
+.search-panel-swap:hover { border-color: var(--tf-amber); transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .search-panel-swap:hover { transform: none; }
+}
+
+.search-panel-when .form-label,
+.search-panel .form-label {
+  font-family: var(--tf-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  margin-bottom: 0.35rem;
+}
+
+.search-panel-submit {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-family: var(--tf-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

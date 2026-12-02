@@ -1,0 +1,115 @@
+.tt-shell {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  height: calc(100vh - var(--tf-nav-h));
+  min-height: 560px;
+  border-bottom: 1px solid var(--tf-edge);
+}
+.tt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--tf-edge);
+  background: linear-gradient(to bottom, rgba(16, 18, 22, 0.96), rgba(8, 9, 11, 0.98));
+  scrollbar-width: thin;
+  scrollbar-color: var(--tf-edge) transparent;
+}
+.tt-title { font-size: 1.7rem; margin: 0.35rem 0 0.4rem; }
+.tt-lead { color: var(--tf-muted); font-size: 0.88rem; margin: 0; }
+.tt-panel .form-label,
+.tt-label {
+  display: block;
+  font-family: var(--tf-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  margin-bottom: 0.35rem;
+}
+.tt-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.tt-row .tt-label { margin: 0; }
+.tt-note { color: var(--tf-muted); font-size: 0.78rem; margin: 0; }
+.tt-error { color: var(--tf-red); font-size: 0.85rem; margin: 0; }
+.tt-go { width: 100%; padding: 0.7rem; }
+
+/* Plan-options styles are shared with the planner; repeated here so this
+ * page doesn't depend on the planner's stylesheet being loaded. */
+.tt-options { border: 1px solid var(--tf-edge); background: var(--tf-housing); }
+.tt-options summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+.tt-options summary::-webkit-details-marker { display: none; }
+.tt-options .plan-options-body { padding: 0.2rem 0.8rem 0.9rem; }
+
+.tt-results { display: flex; flex-direction: column; gap: 0.9rem; }
+.tt-legend { list-style: none; margin: 0; padding: 0; border: 1px solid var(--tf-edge); }
+.tt-legend li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.78rem;
+  background: var(--tf-housing);
+}
+.tt-legend li + li { border-top: 1px solid var(--tf-edge); }
+.tt-swatch { width: 14px; height: 14px; border-radius: 2px; opacity: 0.85; }
+.tt-count { color: var(--tf-muted); font-size: 0.7rem; }
+
+.tt-far { list-style: none; margin: 0; padding: 0; }
+.tt-far li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--tf-edge);
+  font-size: 0.84rem;
+}
+.tt-far-time { font-family: var(--tf-font-mono); font-weight: 700; }
+.tt-far-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-far-dist { font-family: var(--tf-font-mono); font-size: 0.7rem; color: var(--tf-muted); }
+
+.tt-map { position: relative; min-width: 0; }
+.tt-map .tf-map { border: 0; }
+.tt-map .leaflet-container { cursor: crosshair; }
+.tt-map-busy .leaflet-pane[class*='tt-band'] { animation: ttBusy 1.2s ease-in-out infinite; }
+@keyframes ttBusy { 50% { opacity: 0.15; } }
+.tt-hint {
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.55rem 0.9rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tf-amber);
+  pointer-events: none;
+}
+.tt-origin-pin { width: 18px; height: 18px; box-shadow: 0 0 0 6px rgba(255, 179, 2, 0.3), 0 0 24px rgba(255, 179, 2, 0.8); }
+
+@media (max-width: 991.98px) {
+  .tt-shell { display: flex; flex-direction: column-reverse; height: auto; }
+  .tt-map { position: sticky; top: var(--tf-nav-h); height: 48vh; min-height: 260px; }
+  .tt-panel {
+    position: relative;
+    z-index: 2;
+    margin-top: -14px;
+    border-right: 0;
+    border-top: 1px solid var(--tf-edge);
+    box-shadow: 0 -16px 32px rgba(0, 0, 0, 0.55);
+    overflow: visible;
+  }
+}

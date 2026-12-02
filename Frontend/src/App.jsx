@@ -16,13 +16,33 @@ import './App.css';
 // Leaflet is large and has no business in the main bundle — split it into
 // its own chunk, only fetched when someone actually navigates to a trip.
 const TripDetail = lazy(() => import('./Pages/TripDetail'));
+const StationDisplay = lazy(() => import('./Pages/StationDisplay'));
+const Explore = lazy(() => import('./Pages/Explore'));
+const TravelTime = lazy(() => import('./Pages/TravelTime'));
+
+// Pages laid out edge to edge under the navbar, map-first.
+const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
 
 export default function App() {
   const location = useLocation();
   const waking = useServerWake();
+  const fullBleed = FULL_BLEED_PREFIXES.some((p) => location.pathname.startsWith(p));
+
+  // The station display is a screen of its own: no navbar, no footer.
+  if (/^\/departures\/[^/]+\/display\/?$/.test(location.pathname)) {
+    return (
+      <ErrorBoundary key={location.pathname}>
+        <Suspense fallback={<div className="page-loading-fallback">Loading…</div>}>
+          <Routes location={location}>
+            <Route path="/departures/:stopId/display" element={<StationDisplay />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
 
   return (
-    <div className="app-wrapper d-flex flex-column min-vh-100">
+    <div className={`app-wrapper d-flex flex-column min-vh-100${fullBleed ? ' app-fullbleed' : ''}`}>
       <TransNavbar/>
       {/* Plain for now — a later stage restyles this. */}
       {waking && (
@@ -45,6 +65,22 @@ export default function App() {
               element={
                 <Suspense fallback={<div className="page-loading-fallback">Loading…</div>}>
                   <TripDetail />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/explore"
+              element={
+                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
+                  <Explore />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/reach"
+              element={
+                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
+                  <TravelTime />
                 </Suspense>
               }
             />

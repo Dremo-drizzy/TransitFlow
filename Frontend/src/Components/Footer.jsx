@@ -17,7 +17,7 @@ export default function Footer() {
             OpenStreetMap contributors
           </a>
           {' · '}
-          <a href="https://github.com/Dremo-drizzy/German-Api-project" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/Dremo-drizzy/TransitFlow" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
           {' · '}
