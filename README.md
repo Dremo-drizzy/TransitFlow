@@ -1,10 +1,34 @@
 # TransitFlow
 
-TransitFlow is a live departures, journey-planning, and saved-commutes app for German public transport, built on [Transitous](https://transitous.org) open transit data.
+TransitFlow is a map-first public transport app for Germany: a journey planner that draws every connection on a map, live departure boards with a full-screen station display, an Explore map of every stop around you, and a travel-time map of how far transit gets you in an hour. It is built on [Transitous](https://transitous.org) open transit data.
 
 **Live demo:** <https://german-api-project-frontend.onrender.com> — the backend is on Render's free tier, so the first request after an idle spell can take about 20 seconds while it wakes up.
 
 ## Features
+
+**New in Phase 3 (the UI upgrade):**
+
+- **Map-first journey planner** (`/plan`): search and results on the left, the selected journey on a map on the right. On phones the results sit in a sheet over a sticky map.
+  - Each result has a **proportional timeline bar**: legs are sized by duration and coloured by mode, walking is dotted, and waits are left as gaps. It also shows line pills, the first ride's live status, and a live *"Leaves in 6 min"* countdown.
+  - Hovering or focusing a result previews it on the map, and selecting it pins it there. Legs are drawn in their mode colours along the real track shape, with markers where you change.
+  - Expanding a result shows a full itinerary with platforms and ride times, and links to each leg's live trip.
+  - Earlier/Later connections, mode filters, and a step-free (wheelchair) routing switch.
+- **Departure board redesign**:
+  - A new **By line** view: one card per line and direction, grouped by mode, showing the next three departures with a countdown, the platform (which pulses when it changes) and live status. Cards are ordered by mode and line name, so they don't reshuffle on every refresh.
+  - The split-flap **Board** view is still one click away, and now shows 30 rows at a time instead of ~200.
+- **Station Display mode** (`/departures/:stopId/display`): turns any board into a full-screen split-flap station sign.
+  - Rows are sized to the screen, with a big clock and a cancellation ticker.
+  - It refreshes itself, supports the browser's full-screen mode, and hides its controls when idle.
+- **Explore** (`/explore`): pan anywhere and the stops there load, coloured by the biggest mode each one serves.
+  - Pick a stop to see its next departures, walking distance, and links to its board, the planner and the travel-time map.
+  - Includes station search and "Use my location".
+  - A side list of the nearest stops is the map's keyboard-accessible text equivalent.
+- **Travel-time map** (`/reach`): pick a start (a station, a click on the map, or a stop in Explore) and see everywhere transit reaches within 30, 45 or 60 minutes as warm-to-cool bands.
+  - Each band is the union of walking circles around every stop reached before the band's time runs out.
+  - The panel lists how many places fall in each band and the furthest places you can reach.
+- **One design system across the app**: one colour per transport mode, used for line pills, filter chips, timeline bars, map routes and stop markers alike, plus a shared map shell for all four maps.
+
+**From earlier phases:**
 
 - **Live departures board** (`/departures/:stopId`) — a split-flap display where only the digits that actually changed flip, live platform changes pulse amber, and cancellations show struck-through, distinct from a merely delayed train. Departures with no real-time prediction (most buses and trams) read SCHEDULED rather than a false on-time.
 - **Journey planning** — search connections across Germany, with a shared, fully keyboard- and screen-reader-accessible station autocomplete.
@@ -13,7 +37,13 @@ TransitFlow is a live departures, journey-planning, and saved-commutes app for G
 
 ## Screenshots
 
-Both are real Transitous data, not mocked fixtures.
+**Station Display mode** and **departures by line**: Berlin Hbf, rendered from the saved Transitous departures fixture (`Backend/fixtures/transitous-departures.json`) with its timestamps shifted to the present. Phase 3 was built where the live API and map tiles weren't reachable, so the map-based views (planner, Explore, travel time) still need screenshots taken against live data. See *Known limitations*.
+
+![Full-screen station display for Berlin Hbf: split-flap times, coloured line pills, destinations on split-flap tiles, platforms and remarks, a large clock and an amber ticker](docs/images/station-display.png)
+
+![Departures grouped by line: one card per line and direction with the next three times, a countdown, platform and live status, grouped under Regional and S-Bahn headings](docs/images/departures-by-line.png)
+
+The two below are from before Phase 3. Both are real Transitous data, not mocked fixtures.
 
 **Departures board** — Kassel-Wilhelmshöhe, with the mix a real board has: on time, a real delay, and SCHEDULED for departures that have no real-time prediction. The line under the board says why.
 
@@ -96,6 +126,18 @@ The Vite dev server proxies `/api` to `http://localhost:5000`, so with both halv
 
 This was a staged rebuild of an earlier fetch-wrapper version of this project into something that reads as a product — a split-flap departure board UI and live map/trip tracking were the end goal. It was built in stages, one branch and one pull request each, so the history reads stage by stage.
 
+**Phase 3 — UI upgrade (branch `phase-3-ui`):** a staged plan in [`docs/ui-upgrade-plan.md`](docs/ui-upgrade-plan.md), one commit per stage:
+- **Stage 0**: a shared map shell (`BaseMap`) and design tokens: one colour per mode, plus line pills, segmented toggles, mode chips and countdowns.
+- **Stage 1**: backend support.
+  - Journeys now come with leg geometry (downsampled), earlier/later page cursors and product filters.
+  - New `/api/stops/nearby` endpoint (MOTIS `map/stops`, with a capped bounding box, cached for an hour).
+  - New `/api/reachable` endpoint (MOTIS `one-to-all`): capped at 60 minutes, cached, with its own 6-per-minute rate limit.
+- **Stage 2**: the map-first journey planner.
+- **Stage 3**: departure board redesign (By line view, pagination) and Station Display mode.
+- **Stage 4**: the Explore map.
+- **Stage 5**: the travel-time map.
+- **Stage 6**: integration (navigation, home feature tiles, a sticky trip map) and polish.
+
 **Complete:**
 - **Stage 0** — repo hygiene: stopped tracking `node_modules` and committed zips, moved config out of source, added a Vitest test runner, and got CI green.
 - **Stage 1** — fixed six real bugs, closed out CI, and folded the lessons from doing so back into the build plan for later stages.
@@ -119,7 +161,9 @@ This was a staged rebuild of an earlier fetch-wrapper version of this project in
 - **The backend's in-memory cache is bounded by entry count, not bytes.** Downsampling the polyline made a long trip about 66 KB instead of ~1 MB, so this is far less likely to bite — but the bound is still entries, not memory.
 - **A rate-limited (429) request is retried without honoring `Retry-After`.** The backoff is exponential with jitter, but it doesn't read the header the upstream API may send saying exactly how long to wait, so a retry can still land before the API is ready to answer it.
 - **Most buses and trams have no real-time prediction.** In the saved Berlin Hbf sample all 114 bus and tram departures lacked one, against 14 of 90 rail ones (so 84% of rail had a prediction) — one station at one moment, a hint rather than a measured rate. They show their scheduled time, labelled SCHEDULED.
-- **"Nearest major station", not "nearest stop".** Transitous has no nearby-stops lookup, so the button picks the closest of about fifty bundled major stations by straight-line distance, and says so. The coordinates are approximate (within a few hundred metres).
+- **Phase 3's new endpoints have not been run against live data yet.** The environment Phase 3 was built in couldn't reach `api.transitous.org`. So `/api/stops/nearby` (MOTIS `map/stops`) and `/api/reachable` (`one-to-all`) were built from the MOTIS OpenAPI schema and tested against **synthetic fixtures**: real Berlin stops, but made-up importance values and travel times (see [`docs/data-sources.md`](docs/data-sources.md)). The same applies to journey leg geometry. The saved journeys fixture has no leg shapes, so the planner falls back to straight lines between stops until it is run live. Capture real responses and re-check the adapters before deploying.
+- **The travel-time bands are an approximation.** They are walking circles around reached stops (80 m/min, at most 12 minutes of walking), not a street-network isochrone. Walls, rivers and motorways aren't taken into account.
+- **The home page's "Nearest major station" still uses the bundled list.** It picks the closest of about fifty major stations by straight-line distance. The Explore map now finds real nearby stops; the home preview hasn't been moved onto it.
 - **Saved commutes whose station can't be matched by name** stay visible, flagged "re-select station", and must be deleted and re-added — there's no edit flow yet. Old `/plan` links that carry old-style station ids aren't migrated.
 - **The vehicle marker glides between positions with a 1-second CSS transition, which also applies when the map is zoomed or panned** (and once on load, as the map fits the route), so for a moment the marker can lag behind the route line it sits on. Stage 6 accepted this; it should be limited to tick-driven updates.
 - **The vehicle's position follows the route polyline approximately, not exactly.** It works by finding the polyline vertex nearest each stop and walking the track between them — on a route that loops back through the same geographic area (some regional and tram lines do), the nearest-point match can pick the wrong pass through that area, putting the marker on a visually plausible but wrong segment.
