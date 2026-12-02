@@ -17,12 +17,16 @@ import './App.css';
 // its own chunk, only fetched when someone actually navigates to a trip.
 const TripDetail = lazy(() => import('./Pages/TripDetail'));
 
+// Pages laid out edge to edge under the navbar, map-first.
+const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
+
 export default function App() {
   const location = useLocation();
   const waking = useServerWake();
+  const fullBleed = FULL_BLEED_PREFIXES.some((p) => location.pathname.startsWith(p));
 
   return (
-    <div className="app-wrapper d-flex flex-column min-vh-100">
+    <div className={`app-wrapper d-flex flex-column min-vh-100${fullBleed ? ' app-fullbleed' : ''}`}>
       <TransNavbar/>
       {/* Plain for now — a later stage restyles this. */}
       {waking && (

@@ -119,9 +119,15 @@ export const getJourneys = async (params) => {
     to: params.to,
     results: '5'
   });
-  if (params.departure) queryParams.append('departure', params.departure);
+  // A page cursor replaces the departure time: it already encodes one.
+  if (params.earlierThan) queryParams.append('earlierThan', params.earlierThan);
+  else if (params.laterThan) queryParams.append('laterThan', params.laterThan);
+  else if (params.departure) queryParams.append('departure', params.departure);
   if (params.transfers !== undefined) queryParams.append('transfers', params.transfers);
   if (params.accessibility) queryParams.append('accessibility', 'partial');
+  for (const key of PRODUCT_FILTER_KEYS) {
+    if (params.products?.[key] === false) queryParams.append(key, 'false');
+  }
   const url = `${BASE_URL}/journeys?${queryParams}`;
   return await fetchFromApi(url);
 };
@@ -131,4 +137,27 @@ export const getTripDetails = async (tripId) => {
   const params = new URLSearchParams({ stopovers: 'true', polyline: 'true' });
   const url = `${BASE_URL}/trips/${encodeURIComponent(tripId)}?${params}`;
   return await fetchFromApi(url);
+};
+
+// Stops inside a map viewport: [minLat, minLon, maxLat, maxLon].
+export const getNearbyStops = async ([minLat, minLon, maxLat, maxLon]) => {
+  const bbox = [minLat, minLon, maxLat, maxLon].map((n) => n.toFixed(3)).join(',');
+  const url = `${BASE_URL}/stops/nearby?${new URLSearchParams({ bbox })}`;
+  return await fetchFromApi(url);
+};
+
+// Everywhere reachable from a point within `maxDuration` minutes. One try
+// only: this endpoint is rate-limited hard on purpose (see Backend/routes.js),
+// so retrying a 429 would only spend more of the same budget.
+export const getReachable = async ({ latitude, longitude, maxDuration = 30, when, products }) => {
+  const params = new URLSearchParams({
+    latitude: latitude.toFixed(5),
+    longitude: longitude.toFixed(5),
+    maxDuration: String(maxDuration),
+  });
+  if (when) params.append('when', when);
+  for (const key of PRODUCT_FILTER_KEYS) {
+    if (products?.[key] === false) params.append(key, 'false');
+  }
+  return await fetchFromApi(`${BASE_URL}/reachable?${params}`, 1);
 };

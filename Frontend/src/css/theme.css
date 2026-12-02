@@ -35,6 +35,8 @@
   --mode-ferry: #38bdf8;
   --mode-walk: #7e8794;
 
+  --tf-nav-h: 57px;          /* the fixed navbar's height */
+
   --tf-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tf-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
