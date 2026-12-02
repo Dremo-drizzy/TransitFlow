@@ -13,8 +13,8 @@ export const MODES = {
   suburban: { label: 'S', name: 'S-Bahn', color: '#34d399' },
   subway: { label: 'U', name: 'U-Bahn', color: '#60a5fa' },
   tram: { label: 'Tram', name: 'Tram', color: '#f87171' },
-  bus: { label: 'Bus', name: 'Bus', color: '#2dd4bf' },
-  ferry: { label: 'Ferry', name: 'Ferry', color: '#38bdf8' },
+  bus: { label: 'Bus', name: 'Bus', color: '#e879f9' },
+  ferry: { label: 'Ferry', name: 'Ferry', color: '#22d3ee' },
   taxi: { label: 'Taxi', name: 'On-demand', color: '#facc15' },
   walk: { label: 'Walk', name: 'Walk', color: '#7e8794' },
 };

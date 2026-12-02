@@ -17,6 +17,7 @@ import './App.css';
 // its own chunk, only fetched when someone actually navigates to a trip.
 const TripDetail = lazy(() => import('./Pages/TripDetail'));
 const StationDisplay = lazy(() => import('./Pages/StationDisplay'));
+const Explore = lazy(() => import('./Pages/Explore'));
 
 // Pages laid out edge to edge under the navbar, map-first.
 const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
@@ -63,6 +64,14 @@ export default function App() {
               element={
                 <Suspense fallback={<div className="page-loading-fallback">Loading…</div>}>
                   <TripDetail />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/explore"
+              element={
+                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
+                  <Explore />
                 </Suspense>
               }
             />
