@@ -229,3 +229,50 @@
   .discover-split { grid-template-columns: 1fr; }
   .discover-map { height: 52vh; order: -1; }
 }
+
+/* ── Meet pins ────────────────────────────────────────── */
+.meet-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  font-family: var(--tf-font-mono);
+  font-weight: 800;
+  font-size: 11px;
+  white-space: nowrap;
+  border: 2px solid #08090b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.meet-pin-a, .meet-pin-b { padding: 3px 7px; border-radius: 2px; color: #08090b; }
+.meet-pin-a { background: #ffb302; }
+.meet-pin-b { background: #60a5fa; }
+.meet-pin-spot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e9e7e2;
+  color: #08090b;
+}
+.meet-pin-active { background: #ffb302; transform: translate(-50%, -50%) scale(1.25); }
+
+.rank-name-btn { background: none; border: 0; padding: 0; color: var(--tf-text); text-align: left; cursor: pointer; font-size: 1rem; }
+.rank-name-btn:hover { color: var(--tf-amber); }
+
+/* ── Where should I live? ─────────────────────────────── */
+.live-dest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  background: var(--tf-amber);
+  color: var(--tf-void);
+  border: 2px solid #08090b;
+  border-radius: 50%;
+  font-size: 16px;
+  box-shadow: 0 0 0 6px rgba(255, 179, 2, 0.25), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.live-chip-on { border-color: var(--tf-amber); color: var(--tf-amber); background: rgba(255, 179, 2, 0.12); }
+.rank-item-dim { opacity: 0.55; }
+.rank-num { color: var(--tf-void); }

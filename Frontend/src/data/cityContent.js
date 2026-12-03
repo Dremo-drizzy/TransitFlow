@@ -239,3 +239,47 @@ export const CATEGORIES = [
 
 export const placesFor = (cityId) => FUN_PLACES[cityId] ?? [];
 export const neighbourhoodsFor = (cityId) => NEIGHBOURHOODS[cityId] ?? [];
+
+// Quick picks for "Where should I live?": the big campuses in each city.
+// Checked against the live place search like the fun places above.
+export const CAMPUSES = {
+  halifax: [
+    { name: 'Dalhousie University', lat: 44.6366, lon: -63.5917 },
+    { name: "Saint Mary's University", lat: 44.6312, lon: -63.5797 },
+    { name: 'NSCAD University', lat: 44.6488, lon: -63.5739 },
+  ],
+  toronto: [
+    { name: 'University of Toronto', lat: 43.6629, lon: -79.3957 },
+    { name: 'Toronto Metropolitan University', lat: 43.6577, lon: -79.3788 },
+    { name: 'York University', lat: 43.7735, lon: -79.5019 },
+  ],
+  montreal: [
+    { name: 'McGill University', lat: 45.5048, lon: -73.5772 },
+    { name: 'Université de Montréal', lat: 45.5017, lon: -73.6153 },
+    { name: 'Concordia University', lat: 45.4972, lon: -73.5790 },
+  ],
+  vancouver: [
+    { name: 'University of British Columbia', lat: 49.2606, lon: -123.2460 },
+    { name: 'Simon Fraser University', lat: 49.2781, lon: -122.9199 },
+    { name: 'Langara College', lat: 49.2244, lon: -123.1084 },
+  ],
+  berlin: [
+    { name: 'Technische Universität Berlin', lat: 52.5125, lon: 13.3269 },
+    { name: 'Humboldt-Universität zu Berlin', lat: 52.5179, lon: 13.3936 },
+    { name: 'Freie Universität Berlin', lat: 52.4524, lon: 13.2898 },
+  ],
+  munich: [
+    { name: 'Ludwig-Maximilians-Universität München', lat: 48.1508, lon: 11.5803 },
+    { name: 'Technische Universität München', lat: 48.1497, lon: 11.5679 },
+  ],
+  hamburg: [
+    { name: 'Universität Hamburg', lat: 53.5667, lon: 9.9846 },
+    { name: 'Technische Universität Hamburg', lat: 53.4605, lon: 9.9690 },
+  ],
+  cologne: [
+    { name: 'Universität zu Köln', lat: 50.9282, lon: 6.9285 },
+    { name: 'TH Köln', lat: 50.9360, lon: 6.9890 },
+  ],
+};
+
+export const campusesFor = (cityId) => CAMPUSES[cityId] ?? [];

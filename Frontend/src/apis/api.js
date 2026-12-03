@@ -158,13 +158,14 @@ export const getNearbyStops = async ([minLat, minLon, maxLat, maxLon]) => {
 // Everywhere reachable from a point within `maxDuration` minutes. One try
 // only: this endpoint is rate-limited hard on purpose (see Backend/routes.js),
 // so retrying a 429 would only spend more of the same budget.
-export const getReachable = async ({ latitude, longitude, maxDuration = 30, when, products }) => {
+export const getReachable = async ({ latitude, longitude, maxDuration = 30, when, products, arriveBy }) => {
   const params = new URLSearchParams({
     latitude: latitude.toFixed(5),
     longitude: longitude.toFixed(5),
     maxDuration: String(maxDuration),
   });
   if (when) params.append('when', when);
+  if (arriveBy) params.append('arriveBy', 'true');
   for (const key of PRODUCT_FILTER_KEYS) {
     if (products?.[key] === false) params.append(key, 'false');
   }

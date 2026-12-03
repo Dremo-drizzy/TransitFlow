@@ -21,6 +21,8 @@ const StationDisplay = lazy(() => import('./Pages/StationDisplay'));
 const Explore = lazy(() => import('./Pages/Explore'));
 const TravelTime = lazy(() => import('./Pages/TravelTime'));
 const SpinTrip = lazy(() => import('./Pages/SpinTrip'));
+const MeetMiddle = lazy(() => import('./Pages/MeetMiddle'));
+const WhereToLive = lazy(() => import('./Pages/WhereToLive'));
 
 // Pages laid out edge to edge under the navbar, map-first.
 const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
@@ -94,6 +96,22 @@ export default function App() {
               element={
                 <Suspense fallback={<div className="page-loading-fallback">Loading…</div>}>
                   <SpinTrip />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/meet"
+              element={
+                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
+                  <MeetMiddle />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/live"
+              element={
+                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
+                  <WhereToLive />
                 </Suspense>
               }
             />
