@@ -13,20 +13,20 @@ import { modeColor } from '../utils/modes';
 import { toggleInSet } from '../utils/sets';
 import { requestBbox, byDistance, formatDistance, stopMatches, markerStyle, MIN_STOPS_ZOOM } from '../utils/explore';
 import { coordsOf } from '../utils/stations';
+import { useRegion } from '../context/useRegion';
 import '../css/Explore.css';
 
-const DEFAULT_VIEW = { lat: 52.5219, lon: 13.4132, zoom: 14 }; // Berlin Mitte
 
 const YOU_ICON = L.divIcon({ className: '', html: '<span class="tf-you"></span>', iconSize: [0, 0] });
 
-function readView(params) {
+function readView(params, fallback) {
   const lat = Number(params.get('lat'));
   const lon = Number(params.get('lon'));
   const zoom = Number(params.get('z'));
   if (Number.isFinite(lat) && Number.isFinite(lon) && params.get('lat') && params.get('lon')) {
     return { lat, lon, zoom: Number.isFinite(zoom) && zoom > 0 ? zoom : 15 };
   }
-  return DEFAULT_VIEW;
+  return fallback;
 }
 
 // Reports the view after every pan/zoom has settled, debounced, so a drag
@@ -79,7 +79,8 @@ function ClearOnMapClick({ onClear }) {
 export default function Explore() {
   const [params, setParams] = useSearchParams();
   // Read once: the map owns its view after mount.
-  const [initial] = useState(() => readView(params));
+  const { city } = useRegion();
+  const [initial] = useState(() => readView(params, { lat: city.center[0], lon: city.center[1], zoom: city.zoom }));
   const [view, setView] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [flyTarget, setFlyTarget] = useState(null);

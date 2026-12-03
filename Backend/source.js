@@ -22,8 +22,11 @@ import {
   normalizeTrip,
   normalizeNearbyStops,
   normalizeReachable,
+  normalizeGeocode,
+  cleanPlaceNames,
   excludedProducts,
   productsFilter,
+  allowedModes,
 } from './adapters/transitous.js';
 
 const USER_AGENT =
@@ -37,21 +40,27 @@ const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 12_000);
 let client;
 const getClient = () => (client ??= createClient(profile, USER_AGENT, { enrichStations: false }));
 
-// map/stops has no wrapper in motis-fptf-client, so it is called directly,
-// with the same base URL and the same identifying User-Agent.
-async function fetchMapStops({ minLat, minLon, maxLat, maxLon }) {
-  const url = new URL('/api/v6/map/stops', profile.baseUrl);
-  // MOTIS names the corners "max = upper left" and "min = lower right".
-  url.searchParams.set('max', `${maxLat},${minLon}`);
-  url.searchParams.set('min', `${minLat},${maxLon}`);
-  url.searchParams.set('grouped', 'true');
+// A few MOTIS endpoints are called directly rather than through
+// motis-fptf-client: map/stops has no wrapper there; one-to-all's wrapper
+// can't ask "arriving by", and drops the transfer count and timezone; and
+// geocode's can't rank results around a point. Same base URL, same
+// identifying User-Agent.
+async function motisGet(path, params) {
+  const url = new URL(path, profile.baseUrl);
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+  }
   const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw { error: body?.error || `map/stops answered ${res.status}` };
+    throw { error: body?.error || `${path} answered ${res.status}` };
   }
   return res.json();
 }
+
+// MOTIS names the corners "max = upper left" and "min = lower right".
+const fetchMapStops = ({ minLat, minLon, maxLat, maxLon }) =>
+  motisGet('/api/v6/map/stops', { max: `${maxLat},${minLon}`, min: `${minLat},${maxLon}`, grouped: true });
 
 /** An error that already knows which HTTP status the proxy should answer with. */
 export class SourceError extends Error {
@@ -116,16 +125,27 @@ const toDate = (value) => (value ? new Date(value) : undefined);
 const defined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
 export const source = {
-  locations: ({ query, results }) =>
-    // Ask for extra: points of interest and places abroad are dropped below,
-    // and the caller still wants `results` stations.
-    call((c) => c.locations(query, { results: Math.min(results * 3, 30) })).then((list) =>
-      normalizeLocations(list, { limit: results })
-    ),
+  locations: ({ query, results, region, near }) =>
+    region
+      ? // Ranked around the city the app is showing, and limited to its
+        // country — see normalizeGeocode.
+        call(() =>
+          motisGet('/api/v1/geocode', {
+            text: query,
+            type: 'STOP',
+            place: near ? `${near.latitude},${near.longitude}` : undefined,
+            placeBias: near ? 5 : undefined,
+          })
+        ).then((raw) => normalizeGeocode(raw, { region, limit: results }))
+      : // Ask for extra: points of interest and places abroad are dropped
+        // below, and the caller still wants `results` stations.
+        call((c) => c.locations(query, { results: Math.min(results * 3, 30) })).then((list) =>
+          normalizeLocations(list, { limit: results })
+        ),
 
   departures: ({ id, duration, when, results, query }) =>
     call((c) => c.departures(id, defined({ duration, when: toDate(when), results }))).then((body) =>
-      normalizeDepartures(body, { exclude: excludedProducts(query) })
+      cleanPlaceNames(normalizeDepartures(body, { exclude: excludedProducts(query) }))
     ),
 
   journeys: ({ from, to, departure, results, transfers, accessibility, earlierThan, laterThan, query }) =>
@@ -147,18 +167,25 @@ export const source = {
           polylines: true,
         })
       )
-    ).then(normalizeJourneys),
+    ).then((body) => cleanPlaceNames(normalizeJourneys(body))),
 
   nearbyStops: (bbox) => call(() => fetchMapStops(bbox)).then(normalizeNearbyStops),
 
-  reachable: ({ latitude, longitude, maxDuration, when, query }) =>
-    call((c) =>
-      c.reachableFrom(
-        { type: 'location', latitude, longitude, address: `${latitude},${longitude}` },
-        defined({ maxDuration, when: toDate(when), products: productsFilter(query), maxTransfers: 5 })
-      )
+  // Everywhere reachable from a point within maxDuration minutes — or, with
+  // arriveBy, everywhere you could start from and still arrive at the
+  // point by `when` (Where Should I Live? asks the second question).
+  reachable: ({ latitude, longitude, maxDuration, when, arriveBy, query }) =>
+    call(() =>
+      motisGet('/api/v1/one-to-all', {
+        one: `${latitude},${longitude}`,
+        maxTravelTime: maxDuration,
+        time: (when ? new Date(when) : new Date()).toISOString(),
+        arriveBy: arriveBy ? true : undefined,
+        maxTransfers: 5,
+        transitModes: allowedModes(query)?.join(','),
+      })
     ).then((body) => normalizeReachable(body, { maxDuration })),
 
   trip: ({ id, stopovers, polyline }) =>
-    call((c) => c.trip(id, defined({ stopovers, polyline }))).then((body) => normalizeTrip(body)),
+    call((c) => c.trip(id, defined({ stopovers, polyline }))).then((body) => cleanPlaceNames(normalizeTrip(body))),
 };

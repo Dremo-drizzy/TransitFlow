@@ -216,10 +216,16 @@ describe('server', () => {
       expect(arg.query.bus).toBe('false');
     });
 
+    it('passes arriveBy through as a boolean', async () => {
+      source.reachable.mockResolvedValueOnce({ maxDuration: 45, stops: [] });
+      await request(app).get('/api/reachable').query({ latitude: '44.6', longitude: '-63.6', maxDuration: '45', arriveBy: 'true' });
+      expect(source.reachable.mock.calls.at(-1)[0]).toMatchObject({ maxDuration: 45, arriveBy: true });
+    });
+
     it('has its own, lower, rate limit', async () => {
       source.reachable.mockResolvedValue({ maxDuration: 30, stops: [] });
       const statuses = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 14; i++) {
         const res = await request(app).get('/api/reachable').query({ latitude: '48.1', longitude: String(11 + i / 100) });
         statuses.push(res.status);
       }
@@ -237,6 +243,20 @@ describe('server', () => {
       source.journeys.mockResolvedValueOnce({ journeys: [] });
       await request(app).get('/api/journeys').query({ from: 'pa', to: 'pb', laterThan: 'LATER|123' });
       expect(source.journeys.mock.calls[0][0]).toMatchObject({ from: 'pa', to: 'pb', laterThan: 'LATER|123' });
+    });
+  });
+
+  describe('region-aware station search', () => {
+    it('passes region and a bias point through', async () => {
+      source.locations.mockResolvedValueOnce([]);
+      const res = await request(app).get('/api/locations').query({ query: 'Union', region: 'ca', near: '43.65,-79.38' });
+      expect(res.status).toBe(200);
+      expect(source.locations).toHaveBeenCalledWith({ query: 'Union', results: 10, region: 'ca', near: { latitude: 43.65, longitude: -79.38 } });
+    });
+
+    it('rejects an unknown region or a malformed point', async () => {
+      expect((await request(app).get('/api/locations').query({ query: 'Union', region: 'fr' })).status).toBe(400);
+      expect((await request(app).get('/api/locations').query({ query: 'Union', near: 'x,y' })).status).toBe(400);
     });
   });
 });

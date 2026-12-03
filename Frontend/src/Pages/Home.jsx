@@ -4,9 +4,11 @@ import Hero from '../Components/Hero';
 import QuickSearch from '../Components/QuickSearch';
 import LiveDeparturesPreview from '../Components/LiveDeparturesPreview';
 import FeatureTiles from '../Components/FeatureTiles';
+import { useRegion } from '../context/useRegion';
 import '../css/Home.css';
 
 export default function Home() {
+  const { city } = useRegion();
   return (
     <motion.div
       className="home-page"
@@ -17,8 +19,8 @@ export default function Home() {
       <Container fluid="lg">
         <Hero
           eyebrow="Live Transit Updates"
-          subtitle="Map-first journey planning, live departure boards, travel-time maps and every stop around you — for all of Germany, on open data."
-          chips={['Live', 'Germany-wide', 'Open data']}
+          subtitle={`Map-first journey planning, live departure boards and fun ways to explore ${city.name} — in Canada and Germany, on open data.`}
+          chips={['Live', 'Canada + Germany', 'Open data']}
         >
           Your city,<br />
           <span>on schedule.</span>

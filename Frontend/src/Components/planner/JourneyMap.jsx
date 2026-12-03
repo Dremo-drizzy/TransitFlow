@@ -4,6 +4,7 @@ import L from 'leaflet';
 import BaseMap, { FitBounds, InvalidateOnResize } from '../map/BaseMap';
 import { legPath, transferPoints, journeyEnds } from '../../utils/journey';
 import { legProduct, modeColor } from '../../utils/modes';
+import { useRegion } from '../../context/useRegion';
 
 const pin = (kind) => L.divIcon({ className: '', html: `<span class="tf-pin tf-pin-${kind}"></span>`, iconSize: [0, 0] });
 const ORIGIN_ICON = pin('origin');
@@ -18,9 +19,10 @@ const placePoint = (place) => {
 /**
  * The journey on a map, leg by leg in mode colours: riding legs solid with a
  * dark casing so they read over any tile, walking legs dotted. With no
- * journey yet it shows the chosen stations, or Germany.
+ * journey yet it shows the chosen stations, or the city the app is set to.
  */
 export default function JourneyMap({ journey, from, to }) {
+  const { city } = useRegion();
   const legs = useMemo(
     () =>
       (journey?.legs ?? []).map((leg) => ({
@@ -45,7 +47,7 @@ export default function JourneyMap({ journey, from, to }) {
   }, [legs, ends]);
 
   return (
-    <BaseMap label="Journey map" className="planner-map-inner">
+    <BaseMap label="Journey map" className="planner-map-inner" center={city.center} zoom={12}>
       <InvalidateOnResize />
       <FitBounds bounds={bounds} padding={48} maxZoom={15} />
 

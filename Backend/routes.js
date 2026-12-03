@@ -17,6 +17,7 @@
  * matters — it is what stops arbitrary parameters reaching those calls.
  */
 import { source } from './source.js';
+import { isRegion } from './adapters/transitous.js';
 
 const MINUTE = 60_000;
 
@@ -80,6 +81,14 @@ function bbox(value) {
   return { minLat: r(minLat), minLon: r(minLon), maxLat: r(maxLat), maxLon: r(maxLon) };
 }
 
+function latLon(name, value) {
+  const [lat, lon] = String(value).split(',').map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    throw new BadRequest(`"${name}" must be lat,lon`);
+  }
+  return { latitude: lat, longitude: lon };
+}
+
 function required(name, value) {
   if (!value) throw new BadRequest(`"${name}" is required`);
   return value;
@@ -88,13 +97,19 @@ function required(name, value) {
 export const ROUTES = [
   {
     path: '/api/locations',
-    query: ['query', 'results'],
+    query: ['query', 'results', 'region', 'near'],
     defaults: {},
     ttlMs: 10 * MINUTE,
     run: ({ params }) => {
       const query = required('query', params.query);
       if (query.length < 2) throw new BadRequest('"query" must be at least 2 characters');
-      return source.locations({ query, results: int('results', params.results, { min: 1, max: 20, fallback: 10 }) });
+      if (params.region && !isRegion(params.region)) throw new BadRequest('"region" must be ca or de');
+      return source.locations({
+        query,
+        results: int('results', params.results, { min: 1, max: 20, fallback: 10 }),
+        region: params.region || undefined,
+        near: params.near ? latLon('near', params.near) : undefined,
+      });
     },
   },
   {
@@ -149,19 +164,21 @@ export const ROUTES = [
   },
   {
     path: '/api/reachable',
-    query: ['latitude', 'longitude', 'maxDuration', 'when', ...PRODUCT_FLAGS],
+    query: ['latitude', 'longitude', 'maxDuration', 'when', 'arriveBy', ...PRODUCT_FLAGS],
     defaults: { maxDuration: 30 },
     // one-to-all is one of the endpoints Transitous names as heavy, so the
     // answer is kept for a while, the area is capped at an hour's travel,
     // and this route has its own, much lower, per-client rate limit.
     ttlMs: 10 * MINUTE,
-    rateLimitPerMinute: 6,
+    // Meet in the Middle asks twice per search, so 10 rather than 6.
+    rateLimitPerMinute: 10,
     run: ({ params }) =>
       source.reachable({
         latitude: number('latitude', params.latitude, { min: -90, max: 90 }),
         longitude: number('longitude', params.longitude, { min: -180, max: 180 }),
         maxDuration: int('maxDuration', params.maxDuration, { min: 5, max: 60, fallback: 30 }),
         when: isoDate('when', params.when),
+        arriveBy: params.arriveBy === 'true',
         query: params,
       }),
   },

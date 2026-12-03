@@ -1,4 +1,5 @@
 import { pickStation, coordsOf } from '../utils/stations';
+import { regionOfPoint } from '../utils/regions';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -72,9 +73,13 @@ async function fetchFromApi(url, retries = 3) {
   throw lastError;
 }
 
-export const searchLocations = async (query) => {
+// With a region, results are limited to that country and ranked around
+// `near` (the city the app is showing): see Backend/source.js.
+export const searchLocations = async (query, { region, near } = {}) => {
     if (!query || query.length < 2) return [];
     const params = new URLSearchParams({ query, fuzzy: 'true', results: '10'});
+    if (region) params.set('region', region);
+    if (near) params.set('near', `${near.lat.toFixed(4)},${near.lon.toFixed(4)}`);
     const url = `${BASE_URL}/locations?${params}`;
     return await fetchFromApi(url);
 }
@@ -85,8 +90,12 @@ export const searchLocations = async (query) => {
 // utils/stations.js for why ids are not trusted across sources.
 export const resolveStation = async (place) => {
   if (!place?.name) return null;
-  const results = await searchLocations(place.name);
-  return pickStation(results, { name: place.name, coords: coordsOf(place) });
+  const coords = coordsOf(place);
+  // A place with a position is searched for in its own country, ranked
+  // around where it is; one without (an old saved commute) worldwide.
+  const region = coords ? regionOfPoint(coords.lat, coords.lon) : null;
+  const results = await searchLocations(place.name, region ? { region, near: coords } : {});
+  return pickStation(results, { name: place.name, coords });
 };
 
 // Boolean product-type filters the proxy allowlists. Omitted entirely means

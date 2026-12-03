@@ -24,7 +24,59 @@ const hasPrediction = (delay) => delay !== null && delay !== undefined;
 // from/to for journeys or as a departure board, so only they are kept.
 export function normalizeLocations(locations, { limit = 10 } = {}) {
   if (!Array.isArray(locations)) return [];
-  return locations.filter((l) => l?.type === 'station').slice(0, limit);
+  return cleanPlaceNames(locations.filter((l) => l?.type === 'station').slice(0, limit));
+}
+
+/* ------------------------------ stop names ----------------------------- */
+
+// Some feeds put the stop's code in its name: Halifax Transit's stops read
+// "Barrington St Before Blowers St (6102)". Riders don't need the code, and
+// it makes every card and map label longer. Only a trailing all-digits
+// group is removed; names like "Frankfurt (Main) Hbf" are left alone.
+export const cleanStopName = (name) =>
+  typeof name === 'string' ? name.replace(/\s*\(\d{2,}\)\s*$/, '') : name;
+
+const PLACE_TYPES = new Set(['station', 'stop', 'location']);
+
+// Every place name in a response (stations, stops, a leg's origin and
+// destination, a trip's stopovers), at any depth. Lines and other objects
+// keep their names untouched.
+export function cleanPlaceNames(value) {
+  if (Array.isArray(value)) return value.map(cleanPlaceNames);
+  if (!value || typeof value !== 'object') return value;
+  const out = {};
+  for (const [k, v] of Object.entries(value)) out[k] = cleanPlaceNames(v);
+  if (PLACE_TYPES.has(value.type) && typeof out.name === 'string') out.name = cleanStopName(out.name);
+  return out;
+}
+
+/* ------------------------------- geocode ------------------------------- */
+
+const COUNTRY_OF_REGION = { ca: 'CA', de: 'DE' };
+export const isRegion = (r) => Object.hasOwn(COUNTRY_OF_REGION, r);
+
+/**
+ * The station search, for a region. MOTIS geocode answers worldwide (a
+ * search for "Water St Terminal" from Halifax also lists a stop in Illinois),
+ * so stops are kept only when they're in the region's country. Results are
+ * shaped like motis-fptf-client's stations, so the rest of the app can't
+ * tell the two paths apart — plus the stop's timezone, when MOTIS knows it.
+ */
+export function normalizeGeocode(raw, { region, limit = 10 } = {}) {
+  if (!Array.isArray(raw)) return [];
+  const country = COUNTRY_OF_REGION[region];
+  return raw
+    .filter((p) => p?.type === 'STOP' && p.id && typeof p.lat === 'number' && typeof p.lon === 'number')
+    .filter((p) => !country || p.country === country)
+    .slice(0, limit)
+    .map((p) => ({
+      type: 'station',
+      id: p.id,
+      name: cleanStopName(p.name),
+      location: { type: 'location', id: p.id, latitude: roundCoord(p.lat), longitude: roundCoord(p.lon) },
+      products: modesToProducts(p.modes),
+      ...(p.tz ? { tz: p.tz } : {}),
+    }));
 }
 
 /* ------------------------------ departures ----------------------------- */
@@ -222,6 +274,21 @@ export const PRODUCT_RANK = [
   'suburban', 'subway', 'tram', 'bus', 'ferry',
 ];
 
+function modesToProducts(modes) {
+  return [...new Set((modes ?? []).map((m) => MODE_TO_PRODUCT[m]).filter(Boolean))]
+    .sort((a, b) => PRODUCT_RANK.indexOf(a) - PRODUCT_RANK.indexOf(b));
+}
+
+// The other way round, for one-to-all's transitModes filter: every MOTIS
+// mode whose product hasn't been excluded. Undefined when nothing is.
+export function allowedModes(query) {
+  const excluded = new Set(excludedProducts(query));
+  if (!excluded.size) return undefined;
+  return Object.entries(MODE_TO_PRODUCT)
+    .filter(([, product]) => !excluded.has(product))
+    .map(([mode]) => mode);
+}
+
 const MAX_NEARBY_STOPS = 400;
 
 /**
@@ -238,8 +305,7 @@ export function normalizeNearbyStops(places) {
     const id = p.stopId || p.id;
     if (!id) continue;
     const key = p.parentId || id;
-    const products = [...new Set((p.modes ?? []).map((m) => MODE_TO_PRODUCT[m]).filter(Boolean))]
-      .sort((a, b) => PRODUCT_RANK.indexOf(a) - PRODUCT_RANK.indexOf(b));
+    const products = modesToProducts(p.modes);
     const existing = byStation.get(key);
     if (existing) {
       existing.products = [...new Set([...existing.products, ...products])]
@@ -249,7 +315,7 @@ export function normalizeNearbyStops(places) {
     }
     byStation.set(key, {
       id,
-      name: p.name,
+      name: cleanStopName(p.name),
       latitude: roundCoord(p.lat),
       longitude: roundCoord(p.lon),
       products,
@@ -266,31 +332,33 @@ export function normalizeNearbyStops(places) {
 const MAX_REACHABLE_STOPS = 3000;
 
 /**
- * reachableFrom groups stations by travel time ({ duration, stations }[],
- * duration in minutes). The travel-time map wants a flat list of points it
- * can draw circles around: one per place (the same station can appear once
- * per platform), at its shortest time, within the asked-for limit.
+ * MOTIS one-to-all answers with every stop reachable from (or, arriving by,
+ * to) one point: { one, all: [{ place, duration, k }] }, duration in
+ * minutes and k the number of transit legs used. The maps want a flat list
+ * of points: one per place at its shortest time, within the asked-for
+ * limit, with the number of changes (k - 1) for "no transfers" filters.
  */
 export function normalizeReachable(body, { maxDuration = 60 } = {}) {
   const best = new Map();
-  for (const group of body?.reachable ?? []) {
-    const duration = Number(group?.duration);
+  for (const entry of body?.all ?? []) {
+    const p = entry?.place;
+    const duration = Number(entry?.duration);
+    if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number') continue;
     if (!Number.isFinite(duration) || duration > maxDuration) continue;
-    for (const s of group.stations ?? []) {
-      const loc = s?.location ?? s;
-      if (typeof loc?.latitude !== 'number' || typeof loc?.longitude !== 'number') continue;
-      const name = s.station?.name ?? s.name ?? '';
-      const key = `${name}|${roundCoord(loc.latitude, 3)}|${roundCoord(loc.longitude, 3)}`;
-      const prev = best.get(key);
-      if (prev && prev.duration <= duration) continue;
-      best.set(key, {
-        id: s.station?.id ?? s.id,
-        name,
-        latitude: roundCoord(loc.latitude),
-        longitude: roundCoord(loc.longitude),
-        duration,
-      });
-    }
+    const name = cleanStopName(p.name ?? '');
+    const key = `${name}|${roundCoord(p.lat, 3)}|${roundCoord(p.lon, 3)}`;
+    const prev = best.get(key);
+    if (prev && prev.duration <= duration) continue;
+    const legs = Number(entry.k);
+    best.set(key, {
+      id: p.stopId,
+      name,
+      latitude: roundCoord(p.lat),
+      longitude: roundCoord(p.lon),
+      duration,
+      transfers: Number.isFinite(legs) ? Math.max(0, legs - 1) : null,
+      products: modesToProducts(p.modes),
+    });
   }
   const stops = [...best.values()].sort((a, b) => a.duration - b.duration).slice(0, MAX_REACHABLE_STOPS);
   return { maxDuration, stops };

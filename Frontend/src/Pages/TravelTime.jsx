@@ -13,6 +13,8 @@ import { isochroneBands, bandCounts, bandColor, furthest } from '../utils/isochr
 import { formatDistance } from '../utils/explore';
 import { coordsOf } from '../utils/stations';
 import { toggleInSet } from '../utils/sets';
+import { useRegion } from '../context/useRegion';
+import { timeLabel } from '../utils/regions';
 import '../css/TravelTime.css';
 
 const ORIGIN_ICON = L.divIcon({ className: '', html: '<span class="tf-pin tf-pin-origin tt-origin-pin"></span>', iconSize: [0, 0] });
@@ -37,6 +39,7 @@ function PickOnClick({ onPick }) {
  * link), answers are cached, and the backend rate-limits it hard.
  */
 export default function TravelTime() {
+  const { city } = useRegion();
   const [params, setParams] = useSearchParams();
   const [origin, setOrigin] = useState(() => readOrigin(params));
   const [query, setQuery] = useState(() => readOrigin(params)?.name ?? '');
@@ -150,7 +153,7 @@ export default function TravelTime() {
         </div>
 
         <div>
-          <label className="tt-label" htmlFor="tt-when">Leaving (German time)</label>
+          <label className="tt-label" htmlFor="tt-when">Leaving ({timeLabel(city)})</label>
           <input
             id="tt-when"
             className="form-control"
@@ -216,8 +219,8 @@ export default function TravelTime() {
 
       <div className={`tt-map${isFetching ? ' tt-map-busy' : ''}`}>
         <BaseMap
-          center={origin ? [origin.lat, origin.lon] : undefined}
-          zoom={origin ? 11 : undefined}
+          center={origin ? [origin.lat, origin.lon] : city.center}
+          zoom={origin ? 11 : 12}
           label="Travel time map"
           preferCanvas
         >

@@ -5,7 +5,7 @@ export default function About() {
     <Container fluid="lg" className="py-5">
       <h2>About TransitFlow</h2>
       <p className="text-muted">
-        TransitFlow is a map-first public transit app for Germany: a journey
+        TransitFlow is a map-first public transit app for Canada and Germany: a journey
         planner that draws every connection on a map, live departure boards
         (with a full-screen station display mode), an Explore map of every
         stop around you, and a travel-time map of how far transit gets you

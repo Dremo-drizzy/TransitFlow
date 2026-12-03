@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useDepartures } from '../hooks/useDepartures';
 import { useNow } from '../hooks/useNow';
-import { formatTime, getDepartureStatus, displayTime, shortPlatform, sortByShownTime, departureKey } from '../utils/transportUtils';
+import { getDisplayTimezone, formatTime, getDepartureStatus, displayTime, shortPlatform, sortByShownTime, departureKey } from '../utils/transportUtils';
 import { otherStopName } from '../utils/stations';
 import FlapTime from '../Components/FlapTime';
 import SplitFlap from '../Components/SplitFlap';
@@ -117,7 +117,7 @@ export default function StationDisplay() {
         <div className="sd-clock" aria-label={`Time ${formatTime(now)}`}>
           <FlapTime value={formatTime(now)} size="lg" />
           <span className="sd-date">
-            {now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'Europe/Berlin' })}
+            {now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', timeZone: getDisplayTimezone() })}
           </span>
         </div>
       </header>

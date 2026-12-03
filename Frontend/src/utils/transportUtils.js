@@ -1,20 +1,32 @@
 import { format, parseISO, differenceInMinutes, isValid } from 'date-fns';
 import { tz, TZDate } from '@date-fns/tz';
 
-// Every time the app shows is German wall-clock time, whoever is looking.
-// The departures are German trains; a München departure at 17:53 must read
-// 17:53 in Halifax too, not 12:53. date-fns formats in the runtime's own zone
-// unless told otherwise, so every format/parse that produces something a
-// person reads goes through `inGermany`.
+// Every time the app shows is the selected city's wall-clock time, whoever
+// is looking: a München departure at 17:53 must read 17:53 from Halifax too,
+// and a Halifax bus at 08:10 must read 08:10 from Berlin. date-fns formats in
+// the runtime's own zone unless told otherwise, so every format/parse that
+// produces something a person reads goes through `inZone`.
+//
+// The zone follows the region switch: RegionProvider (context/region.jsx)
+// calls setDisplayTimezone() with the active city's zone before anything
+// under it renders. Europe/Berlin is the default outside a provider.
 export const GERMAN_TIMEZONE = 'Europe/Berlin';
-const inGermany = { in: tz(GERMAN_TIMEZONE) };
+let displayTimezone = GERMAN_TIMEZONE;
+let inZone = { in: tz(displayTimezone) };
 
-// Format an ISO date string (or a Date) to HH:mm in German time — e.g. "14:32"
+export function setDisplayTimezone(zone) {
+  if (!zone || zone === displayTimezone) return;
+  displayTimezone = zone;
+  inZone = { in: tz(zone) };
+}
+export const getDisplayTimezone = () => displayTimezone;
+
+// Format an ISO date string (or a Date) to HH:mm in the city's time, e.g. "14:32"
 export const formatTime = (value) => {
   if (!value) return '--:--';
   try {
     const date = value instanceof Date ? value : parseISO(value);
-    return format(date, 'HH:mm', inGermany);
+    return format(date, 'HH:mm', inZone);
   } catch {
     return '--:--';
   }
@@ -182,23 +194,24 @@ export const toDatetimeLocalValue = (isoString) => {
   try {
     const date = parseISO(isoString);
     if (!isValid(date)) return '';
-    return format(date, DATETIME_LOCAL, inGermany);
+    return format(date, DATETIME_LOCAL, inZone);
   } catch {
     return '';
   }
 };
 
-// German wall-clock input value -> UTC ISO string for the API. Resolved
-// against Europe/Berlin's offset on that date (CET or CEST), not the runtime's.
+// City wall-clock input value -> UTC ISO string for the API. Resolved
+// against the city's offset on that date (standard or summer time), not the
+// runtime's.
 export const fromDatetimeLocalValue = (localValue) => {
   const match = DATETIME_LOCAL_VALUE.exec(localValue ?? '');
   if (!match) return null;
   const [year, month, day, hour, minute] = match.slice(1).map(Number);
-  const zoned = new TZDate(year, month - 1, day, hour, minute, GERMAN_TIMEZONE);
+  const zoned = new TZDate(year, month - 1, day, hour, minute, displayTimezone);
   // A zoned date silently rolls an impossible day (31 February) into the next
   // month; refuse it instead, the way an invalid date was refused before.
   if (!isValid(zoned) || zoned.getMonth() !== month - 1 || zoned.getDate() !== day) return null;
-  // `zoned` writes the Berlin offset from toISOString() ("…+02:00"); the API
+  // `zoned` writes the city's offset from toISOString() ("…+02:00"); the API
   // and the rest of the app carry UTC ("…Z").
   return new Date(zoned.getTime()).toISOString();
 };

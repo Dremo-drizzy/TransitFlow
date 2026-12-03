@@ -11,6 +11,7 @@ import Departures from './Pages/Departures';
 import About from './Pages/About';
 import NotFound from './Pages/NotFound';
 import { useServerWake } from './hooks/useServerWake';
+import { useRegion } from './context/useRegion';
 import './App.css';
 
 // Leaflet is large and has no business in the main bundle — split it into
@@ -26,6 +27,7 @@ const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
 export default function App() {
   const location = useLocation();
   const waking = useServerWake();
+  const { city } = useRegion();
   const fullBleed = FULL_BLEED_PREFIXES.some((p) => location.pathname.startsWith(p));
 
   // The station display is a screen of its own: no navbar, no footer.
@@ -53,7 +55,9 @@ export default function App() {
       {/* Keyed by pathname so a route that previously errored recovers on navigation. */}
       <ErrorBoundary key={location.pathname}>
         <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
+          {/* Also keyed by city: switching country or city remounts the page,
+              so every map, search and clock starts over in the new place. */}
+          <Routes location={location} key={`${location.pathname}|${city.id}`}>
             <Route path="/"           element={<Home />} />
             {/* Keyed by location.search so navigating to /plan with new params
                 while already on /plan remounts the page — see PlanJourney.jsx. */}

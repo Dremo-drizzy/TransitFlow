@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import { Link, NavLink } from 'react-router-dom';
+import RegionSwitcher from './RegionSwitcher';
 import '../css/TransNavbar.css';
 
 export default function TransNavbar() {
@@ -30,15 +31,16 @@ export default function TransNavbar() {
         <Navbar.Toggle aria-controls="main-nav" />
 
         <Navbar.Collapse id="main-nav">
-          <Nav className="main-nav ms-auto gap-3">
+          <Nav className="main-nav ms-auto gap-3 align-items-lg-center">
             <Nav.Link as={NavLink} to="/">Home</Nav.Link>
             <Nav.Link as={NavLink} to="/plan">Plan</Nav.Link>
             <Nav.Link as={NavLink} to="/explore">Explore</Nav.Link>
             <Nav.Link as={NavLink} to="/reach">Travel time</Nav.Link>
             <Nav.Link as={NavLink} to="/commutes">Commutes</Nav.Link>
           </Nav>
-
-          
+          <div className="ms-lg-4 my-2 my-lg-0">
+            <RegionSwitcher />
+          </div>
         </Navbar.Collapse>
       </Container>
     </Navbar>

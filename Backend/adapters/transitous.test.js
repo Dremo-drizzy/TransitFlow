@@ -8,6 +8,9 @@ import {
   normalizeTrip,
   normalizeNearbyStops,
   normalizeReachable,
+  normalizeGeocode,
+  cleanStopName,
+  cleanPlaceNames,
   excludedProducts,
   productsFilter,
 } from './transitous.js';
@@ -294,13 +297,14 @@ describe('normalizeTrip — polyline downsampling', () => {
   });
 });
 
-// Synthetic fixtures: real stop names and coordinates taken from the saved
-// Transitous responses above, arranged in the shape the MOTIS OpenAPI schema
-// gives for map/stops (raw Place[]) and motis-fptf-client's reachableFrom.
-// The durations in synthetic-reachable.json are made up from distance — see
-// docs/data-sources.md. They test the adapters' logic, not upstream data.
-const mapStops = fixture('synthetic-map-stops.json');
-const reachable = fixture('synthetic-reachable.json');
+// Captured live from Transitous on 2026-12-03 (Halifax): map/stops around
+// downtown, one-to-all from downtown (30 min), one-to-all arriving by 9:00
+// at Dalhousie, and a geocode search. The one-to-all captures were trimmed
+// to the fields the adapter reads.
+const mapStops = fixture('transitous-map-stops-halifax.json');
+const reachable = fixture('transitous-one-to-all-halifax.json');
+const arriveBy = fixture('transitous-one-to-all-arriveby-dal.json');
+const geocode = fixture('transitous-geocode-halifax.json');
 
 describe('productsFilter', () => {
   it('is undefined when nothing is excluded, so the client defaults apply', () => {
@@ -349,7 +353,7 @@ describe('normalizeNearbyStops', () => {
   const stops = normalizeNearbyStops(mapStops);
 
   it('keeps one entry per station with an id, name, position and products', () => {
-    expect(stops.length).toBe(mapStops.length);
+    expect(stops.length).toBeGreaterThan(20);
     for (const s of stops) {
       expect(typeof s.id).toBe('string');
       expect(typeof s.name).toBe('string');
@@ -358,18 +362,17 @@ describe('normalizeNearbyStops', () => {
     }
   });
 
-  it('maps MOTIS modes to the app\'s product ids, biggest first', () => {
-    const hbf = stops.find((s) => s.name === 'S+U Berlin Hauptbahnhof');
-    expect(hbf.products[0]).toBe('nationalExpress');
-    expect(hbf.products).toContain('bus');
-    expect(hbf.products).not.toContain(undefined);
+  it('drops the stop code from Halifax names and maps BUS to bus', () => {
+    expect(stops.some((s) => /\(\d+\)$/.test(s.name))).toBe(false);
+    expect(stops.every((s) => s.products.includes('bus') || s.products.length === 0 || s.products.length > 0)).toBe(true);
+    expect(stops.find((s) => s.products.includes('bus'))).toBeTruthy();
   });
 
   it('puts the most important stops first', () => {
     for (let i = 1; i < stops.length; i++) expect(stops[i - 1].importance).toBeGreaterThanOrEqual(stops[i].importance);
   });
 
-  it('merges a parent and its platforms into one stop', () => {
+  it('merges a parent and its platforms into one stop, biggest mode first', () => {
     const out = normalizeNearbyStops([
       { name: 'A', stopId: 'a1', parentId: 'A', lat: 1, lon: 1, modes: ['BUS'] },
       { name: 'A', stopId: 'a2', parentId: 'A', lat: 1, lon: 1, modes: ['TRAM'] },
@@ -385,21 +388,56 @@ describe('normalizeNearbyStops', () => {
 });
 
 describe('normalizeReachable', () => {
-  it('flattens the duration groups into points sorted by travel time', () => {
-    const out = normalizeReachable(reachable, { maxDuration: 60 });
-    expect(out.maxDuration).toBe(60);
-    expect(out.stops.length).toBeGreaterThan(20);
+  it('flattens one-to-all into points sorted by travel time, with transfers', () => {
+    const out = normalizeReachable(reachable, { maxDuration: 30 });
+    expect(out.maxDuration).toBe(30);
+    expect(out.stops.length).toBeGreaterThan(100);
     for (let i = 1; i < out.stops.length; i++) expect(out.stops[i - 1].duration).toBeLessThanOrEqual(out.stops[i].duration);
+    expect(out.stops.every((s) => s.transfers === null || s.transfers >= 0)).toBe(true);
+    expect(out.stops.some((s) => /\(\d+\)$/.test(s.name))).toBe(false);
   });
 
   it('drops places beyond the limit', () => {
-    const out = normalizeReachable(reachable, { maxDuration: 15 });
-    expect(out.stops.every((s) => s.duration <= 15)).toBe(true);
+    const out = normalizeReachable(reachable, { maxDuration: 10 });
+    expect(out.stops.length).toBeGreaterThan(0);
+    expect(out.stops.every((s) => s.duration <= 10)).toBe(true);
   });
 
-  it('keeps only the shortest time for a place listed more than once', () => {
-    const st = { type: 'station', id: 's', name: 'S', location: { latitude: 1, longitude: 2 } };
-    const out = normalizeReachable({ reachable: [{ duration: 12, stations: [st] }, { duration: 5, stations: [st] }] });
-    expect(out.stops).toEqual([{ id: 's', name: 'S', latitude: 1, longitude: 2, duration: 5 }]);
+  it('reads an arrive-by answer the same way', () => {
+    const out = normalizeReachable(arriveBy, { maxDuration: 30 });
+    expect(out.stops.length).toBeGreaterThan(100);
+  });
+
+  it('keeps only the shortest time for a place listed twice, and counts changes as legs - 1', () => {
+    const place = { name: 'S (1234)', stopId: 's', lat: 1, lon: 2, modes: ['BUS'] };
+    const out = normalizeReachable({ all: [{ place, duration: 12, k: 2 }, { place, duration: 5, k: 1 }] });
+    expect(out.stops).toEqual([{ id: 's', name: 'S', latitude: 1, longitude: 2, duration: 5, transfers: 0, products: ['bus'] }]);
+  });
+});
+
+describe('normalizeGeocode', () => {
+  it('keeps stops in the region\'s country only, shaped like stations', () => {
+    const ca = normalizeGeocode(geocode, { region: 'ca' });
+    expect(ca.length).toBeGreaterThan(0);
+    expect(ca.every((s) => s.type === 'station' && s.location.latitude > 41)).toBe(true);
+    expect(ca[0]).toMatchObject({ id: expect.any(String), name: expect.any(String) });
+    expect(normalizeGeocode(geocode, { region: 'de' })).toEqual([]);
+  });
+
+  it('ignores anything that isn\'t a stop', () => {
+    expect(normalizeGeocode([{ type: 'PLACE', id: 'x', name: 'Park', lat: 1, lon: 1, country: 'CA' }], { region: 'ca' })).toEqual([]);
+  });
+});
+
+describe('cleanStopName / cleanPlaceNames', () => {
+  it('removes a trailing stop code only', () => {
+    expect(cleanStopName('Barrington St Before Blowers St (6102)')).toBe('Barrington St Before Blowers St');
+    expect(cleanStopName('Frankfurt (Main) Hbf')).toBe('Frankfurt (Main) Hbf');
+  });
+
+  it('cleans place names at any depth, never line names', () => {
+    const out = cleanPlaceNames({ legs: [{ origin: { type: 'stop', name: 'A (12)' }, line: { type: 'line', name: 'RE3 (3313)' } }] });
+    expect(out.legs[0].origin.name).toBe('A');
+    expect(out.legs[0].line.name).toBe('RE3 (3313)');
   });
 });

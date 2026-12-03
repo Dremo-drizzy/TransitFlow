@@ -1,0 +1,39 @@
+.region-switch {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--tf-edge);
+  background: var(--tf-housing);
+  height: 34px;
+}
+.region-switch-countries { display: flex; }
+.region-btn {
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--tf-muted);
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--tf-edge);
+  padding: 0 0.6rem;
+  cursor: pointer;
+  transition: var(--tr);
+}
+.region-btn:hover { color: var(--tf-text); }
+.region-btn-active,
+.region-btn-active:hover { background: var(--tf-amber); color: var(--tf-void); }
+.region-city {
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tf-text);
+  background: transparent;
+  border: 0;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  max-width: 8.5rem;
+}
+.region-city:focus-visible,
+.region-btn:focus-visible { outline: 2px solid var(--tf-amber); outline-offset: -2px; }
+.region-city option { background: var(--tf-housing); color: var(--tf-text); }

@@ -5,8 +5,8 @@ import { coordsOf } from '../utils/stations';
 /**
  * Looks a place up by name (and coordinates, when it has them) and returns
  * the matching station — `{ id, name, location }` — or null when nothing
- * plausible matched. Used for the default Berlin Hbf, the "nearest major
- * station" result, and legacy /departures/:id links, none of which can rely
+ * plausible matched. Used for each city's default board (Water St Terminal,
+ * Berlin Hbf, …) and legacy /departures/:id links, none of which can rely
  * on a hard-coded station id any more.
  */
 export const useResolvedStation = (place, enabled = true) => {

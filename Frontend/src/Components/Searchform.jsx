@@ -1,5 +1,7 @@
 import { Button, Form, Spinner } from 'react-bootstrap';
 import StationAutocomplete from './StationAutocomplete';
+import { useRegion } from '../context/useRegion';
+import { timeLabel } from '../utils/regions';
 import { toDatetimeLocalValue, fromDatetimeLocalValue } from '../utils/transportUtils';
 import '../css/SearchForm.css';
 
@@ -19,6 +21,7 @@ export default function SearchForm({
   error,
   children,
 }) {
+  const { city } = useRegion();
   return (
     <form
       className="search-panel"
@@ -59,7 +62,7 @@ export default function SearchForm({
       </div>
 
       <div className="search-panel-when">
-        <Form.Label htmlFor="plan-departure">Departure (German time)</Form.Label>
+        <Form.Label htmlFor="plan-departure">Departure ({timeLabel(city)})</Form.Label>
         <Form.Control
           id="plan-departure"
           type="datetime-local"
