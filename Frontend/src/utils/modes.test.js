@@ -27,3 +27,12 @@ describe('modes', () => {
     expect(withAlpha(MODES.walk.color, 1)).toMatch(/^rgba\(/);
   });
 });
+
+describe('modeName', () => {
+  it('uses Canadian names in Canada and German ones in Germany', async () => {
+    const { modeName } = await import('./modes');
+    expect(modeName('subway', 'ca')).toBe('Metro');
+    expect(modeName('subway', 'de')).toBe('U-Bahn');
+    expect(modeName('bus', 'ca')).toBe('Bus');
+  });
+});

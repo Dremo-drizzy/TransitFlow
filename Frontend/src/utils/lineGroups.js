@@ -1,5 +1,5 @@
 import { displayTime, sortByShownTime } from './transportUtils';
-import { PRODUCT_RANK, modeOf } from './modes';
+import { PRODUCT_RANK, modeName } from './modes';
 
 const shownMs = (dep) => Date.parse(displayTime(dep.plannedWhen, dep.when, dep.cancelled).time);
 
@@ -38,14 +38,14 @@ const rank = (product) => {
 };
 
 /** Line groups gathered under one heading per mode ("S-Bahn", "Bus"). */
-export function sectionsByMode(groups) {
+export function sectionsByMode(groups, region) {
   const sections = [];
   for (const g of groups) {
     // RE and RB share one heading, as they share one filter chip.
     const product = g.product === 'regionalExpress' ? 'regional' : g.product;
     let section = sections[sections.length - 1];
     if (!section || section.product !== product) {
-      section = { product, title: modeOf(product).name, groups: [] };
+      section = { product, title: modeName(product, region), groups: [] };
       sections.push(section);
     }
     section.groups.push(g);

@@ -5,6 +5,7 @@ import { groupByLine, sectionsByMode } from '../../utils/lineGroups';
 import { modeColor, withAlpha } from '../../utils/modes';
 import { countdownParts } from '../../utils/time';
 import LinePill from '../ui/LinePill';
+import { useRegion } from '../../context/useRegion';
 import '../../css/LineCards.css';
 
 function NextTime({ dep, now, primary }) {
@@ -73,7 +74,8 @@ function LineCard({ group, now }) {
  * for "when is my bus?" rather than "what leaves next?".
  */
 function LineCards({ departures, now }) {
-  const sections = useMemo(() => sectionsByMode(groupByLine(departures)), [departures]);
+  const { region } = useRegion();
+  const sections = useMemo(() => sectionsByMode(groupByLine(departures), region.id), [departures, region.id]);
   return (
     <div className="line-cards">
       {sections.map((section) => (

@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { useDepartures } from '../../hooks/useDepartures';
 import { formatTime, displayTime, getDepartureStatus, sortByShownTime, departureKey } from '../../utils/transportUtils';
 import { formatDistance, walkMinutes } from '../../utils/explore';
-import { modeOf } from '../../utils/modes';
+import { modeName } from '../../utils/modes';
+import { useRegion } from '../../context/useRegion';
 import LinePill from '../ui/LinePill';
 
 /**
@@ -11,6 +12,7 @@ import LinePill from '../ui/LinePill';
  * the one stop a person actually picked.
  */
 export default function StopCard({ stop, distance, onClose }) {
+  const { region } = useRegion();
   const { data, isLoading, error } = useDepartures(stop.id, { duration: 45 });
   const next = sortByShownTime(data?.departures).slice(0, 5);
   const q = (obj) => new URLSearchParams(obj).toString();
@@ -33,7 +35,7 @@ export default function StopCard({ stop, distance, onClose }) {
       {stop.products?.length > 0 && (
         <div className="stop-card-modes">
           {stop.products.map((p) => (
-            <LinePill key={p} product={p} name={modeOf(p).name} size="sm" />
+            <LinePill key={p} product={p} name={modeName(p, region.id)} size="sm" />
           ))}
         </div>
       )}

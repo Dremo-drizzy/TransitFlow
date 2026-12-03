@@ -1,4 +1,5 @@
-import { modeOf, withAlpha } from '../../utils/modes';
+import { modeOf, modeName, withAlpha } from '../../utils/modes';
+import { useRegion } from '../../context/useRegion';
 import '../../css/ui.css';
 
 /**
@@ -8,6 +9,7 @@ import '../../css/ui.css';
  */
 export default function LinePill({ product, name, size = 'md', className = '' }) {
   const mode = modeOf(product);
+  const { region } = useRegion();
   const label = name || mode.label || '?';
   return (
     <span
@@ -20,7 +22,7 @@ export default function LinePill({ product, name, size = 'md', className = '' })
     >
       {product === 'walk' && <WalkIcon />}
       <span>{label}</span>
-      {mode.name && product !== 'walk' && <span className="visually-hidden"> ({mode.name})</span>}
+      {mode.name && product !== 'walk' && <span className="visually-hidden"> ({modeName(product, region.id)})</span>}
     </span>
   );
 }

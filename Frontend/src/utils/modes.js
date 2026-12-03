@@ -21,6 +21,22 @@ export const MODES = {
 
 const FALLBACK = { label: '', name: 'Transit', color: '#ffb302' };
 
+// What riders in Canada call the same modes: nobody in Toronto rides a
+// "U-Bahn". Germany keeps the names above.
+const CANADIAN_NAMES = {
+  nationalExpress: 'High-speed rail',
+  national: 'Intercity rail',
+  regionalExpress: 'Regional rail',
+  regional: 'Regional rail',
+  suburban: 'Commuter rail',
+  subway: 'Metro',
+  tram: 'LRT / streetcar',
+};
+
+/** A mode's name as riders in that country say it. */
+export const modeName = (product, region) =>
+  (region === 'ca' && CANADIAN_NAMES[product]) || modeOf(product).name;
+
 // Biggest mode first: a stop that serves ICE and buses is drawn as an ICE stop.
 export const PRODUCT_RANK = [
   'nationalExpress', 'national', 'regionalExpress', 'regional',

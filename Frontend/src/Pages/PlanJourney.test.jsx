@@ -60,14 +60,14 @@ describe('PlanJourney — options', () => {
 
   it('sends mode filters and step-free routing with the next search', () => {
     renderPlan();
-    fireEvent.click(screen.getByRole('button', { name: /ICE/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Bus/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /wheelchair/i }));
     fireEvent.click(screen.getByRole('button', { name: /search journeys/i }));
     const params = lastParams();
     expect(params.accessibility).toBe(true);
-    // "Only ICE" means every other product is excluded.
-    expect(params.products).toMatchObject({ bus: false, suburban: false });
-    expect(params.products.nationalExpress).toBeUndefined();
+    // "Only buses" means every other product is excluded.
+    expect(params.products).toMatchObject({ subway: false, suburban: false, regional: false });
+    expect(params.products.bus).toBeUndefined();
   });
 
   it('shows a result per journey with its line and a selectable summary', () => {
