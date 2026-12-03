@@ -211,11 +211,19 @@ The split is partly a terms-of-use decision, not only a technical one: Transitou
 
 ---
 
-## Phase 3 additions — synthetic fixtures (not observed data)
+## Phase 3 and 4 additions: live captures
 
-Phase 3 added two endpoints the app had not used before: MOTIS `map/stops` (behind `/api/stops/nearby`) and `one-to-all`, through motis-fptf-client's `reachableFrom` (behind `/api/reachable`). The environment Phase 3 was built in could not reach `api.transitous.org`, so **no real response has been captured for either yet.**
+Phase 3 first built `/api/stops/nearby` (MOTIS `map/stops`) and `/api/reachable` (one-to-all) against synthetic fixtures, because the build environment couldn't reach `api.transitous.org`. Phase 4 ran the app on a machine that could, and replaced them with real responses captured on 2026-12-03, around downtown Halifax:
 
-- `Backend/fixtures/synthetic-map-stops.json` — 61 **real** Berlin stops (names, ids, coordinates and products taken from the saved departures, trip and journey fixtures), arranged as raw MOTIS `Place` objects following the MOTIS OpenAPI schema (`stopId`, `parentId`, `lat`, `lon`, `importance`, `modes`). The `importance` values are invented.
-- `Backend/fixtures/synthetic-reachable.json` — the same stops in `reachableFrom`'s output shape (`{ reachable: [{ duration, stations }] }`), with **durations made up from straight-line distance to Berlin Hbf**. They exercise the adapter; they say nothing about real travel times.
+- `Backend/fixtures/transitous-map-stops-halifax.json`: map/stops for downtown.
+- `Backend/fixtures/transitous-one-to-all-halifax.json`: one-to-all from downtown, 30 minutes.
+- `Backend/fixtures/transitous-one-to-all-arriveby-dal.json`: one-to-all arriving at Dalhousie by 9:00 (`arriveBy=true`).
+- `Backend/fixtures/transitous-geocode-halifax.json`: a geocode search for "Water St Terminal".
 
-Both should be replaced with captured responses — and the adapters re-checked against them — the first time the app runs against the live API. Journeys now also request leg geometry (`detailedLegs`); the saved journeys fixture predates that and has no leg polylines, so the planner's map falls back to straight lines between a leg's stops when a shape is missing.
+The two one-to-all captures were trimmed to the fields the adapter reads (`name`, `stopId`, `lat`, `lon`, `tz`, `modes`, `importance`, `arrival`/`departure`, plus `duration` and `k`).
+
+Things the live data showed, and how the code handles them:
+- **geocode answers worldwide.** "Water St Terminal" also matches a stop in Illinois. Region searches filter on the result's `country`.
+- **motis-fptf-client writes times with the German profile's offset** (`+01:00`). The instant is right, and the frontend formats it in the selected city's timezone.
+- **Halifax Transit stop names carry stop codes**, such as "Barrington St Before Blowers St (6102)". A trailing all-digits group is dropped from place names.
+- **one-to-all's `duration` is in minutes and `k` is the number of transit legs used**, so transfers are `k - 1`.

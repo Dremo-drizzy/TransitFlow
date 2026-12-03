@@ -1,5 +1,7 @@
 # TransitFlow — Phase 4: Canada + three discovery features
 
+**Status: built 2026-12-03 on branch `phase-4-canada-discovery`. Every stage was tested live on the owner's laptop. See the README's Phase 4 section.**
+
 **Goal:** make TransitFlow useful where you live now, and give people a fun, easy-to-explain reason to open it. That means a Canada/Germany switch (Canada first) and three features that work in both countries:
 
 1. **Spin a Trip:** for people who want a break or some fun. Spin a wheel and get sent to a fun place in your city that you can reach by transit, with the exact route.

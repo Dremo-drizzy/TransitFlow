@@ -51,3 +51,30 @@
 .main-nav {
   gap: 10px;
 }
+
+/* ── Discover menu ────────────────────────────────────── */
+.discover-dropdown.active > .nav-link {
+  color: var(--tf-text) !important;
+  border-bottom: 2px solid var(--tf-amber);
+}
+.discover-dropdown .dropdown-menu {
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  border-radius: 2px;
+  padding: 0.35rem;
+  min-width: 250px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.discover-item {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.75rem !important;
+  border-left: 2px solid transparent;
+  white-space: normal;
+}
+.discover-item:hover,
+.discover-item:focus { background: var(--tf-flap) !important; border-left-color: var(--tf-amber); }
+.discover-item.active { background: rgba(255, 179, 2, 0.1) !important; border-left-color: var(--tf-amber); }
+.discover-item-label { color: var(--tf-text); font-weight: 700; font-size: 0.88rem; }
+.discover-item-hint { color: var(--tf-muted); font-size: 0.74rem; }

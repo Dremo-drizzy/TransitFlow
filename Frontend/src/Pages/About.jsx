@@ -9,7 +9,12 @@ export default function About() {
         planner that draws every connection on a map, live departure boards
         (with a full-screen station display mode), an Explore map of every
         stop around you, and a travel-time map of how far transit gets you
-        in an hour. Timetables,
+        in an hour — plus three ways to discover a city: Spin a Trip (a wheel
+        of fun places you can reach right now), Meet in the Middle (a fair
+        place for two people to meet) and Where Should I Live? (every
+        neighbourhood ranked by commute to your campus or work). It covers
+        Halifax, Toronto, Montréal and Vancouver, and Berlin, Munich, Hamburg
+        and Cologne. Timetables,
         departures and routes come from{' '}
         <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">
           Transitous

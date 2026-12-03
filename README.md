@@ -1,10 +1,34 @@
 # TransitFlow
 
-TransitFlow is a map-first public transport app for Germany: a journey planner that draws every connection on a map, live departure boards with a full-screen station display, an Explore map of every stop around you, and a travel-time map of how far transit gets you in an hour. It is built on [Transitous](https://transitous.org) open transit data.
+TransitFlow is a map-first public transport app for **Canada and Germany**: a journey planner that draws every connection on a map, live departure boards with a full-screen station display, an Explore map of every stop around you, and a travel-time map of how far transit gets you in an hour. It also has three ways to discover a city: **Spin a Trip**, **Meet in the Middle** and **Where Should I Live?**. It is built on [Transitous](https://transitous.org) open transit data.
+
+It covers Halifax, Toronto, Montréal and Vancouver, and Berlin, Munich, Hamburg and Cologne. Canada (Halifax) is the default; a CA | DE switch in the navbar changes country and city.
 
 **Live demo:** <https://german-api-project-frontend.onrender.com> — the backend is on Render's free tier, so the first request after an idle spell can take about 20 seconds while it wakes up.
 
 ## Features
+
+**New in Phase 4 (Canada + discovery):**
+
+- **Canada and Germany.** A CA | DE switch and a city picker in the navbar, remembered in the browser. Everything follows it:
+  - station search is limited to that country and ranked around the city;
+  - maps open on the city;
+  - the home page's live board shows the city's main station;
+  - **every time is shown in the city's own timezone** (Halifax time, Toronto time, Berlin time…), including date pickers across daylight-saving changes;
+  - in Canada, modes use Canadian names (Metro, LRT, Regional rail), not U-Bahn or S-Bahn.
+- **Spin a Trip** (`/spin`), for when you need a break:
+  - pick where you are (a station, or the stop nearest you), how long you have (20–60 min) and optionally a vibe (nature, views, food, culture, history, nightlife, quirky);
+  - a wheel of fun places **you can actually reach in that time** spins and lands on one;
+  - the result card gives door-to-door time, changes, the walk, the next departure, and a link to plan it.
+- **Meet in the Middle** (`/meet`):
+  - two starting points and a leaving time;
+  - it ranks fun places, neighbourhoods and shared stops by the longer of the two trips, with a penalty for an uneven split ("You 14′ · Friend 15′ · Very fair");
+  - each suggestion has a planner link for each person, and the map shows what each of you can reach.
+- **Where Should I Live?** (`/live`):
+  - pick a campus (quick picks per city) or any station, and an arrive-by time;
+  - every neighbourhood is ranked and coloured on the map by door-to-door commute;
+  - filters for the longest commute and "no changes".
+- **Nearest stop**: the home page's "Nearest major station" (a bundled list of 50 German stations) is now a real nearest-stop lookup, in either country.
 
 **New in Phase 3 (the UI upgrade):**
 
@@ -37,7 +61,21 @@ TransitFlow is a map-first public transport app for Germany: a journey planner t
 
 ## Screenshots
 
-**Station Display mode** and **departures by line**: Berlin Hbf, rendered from the saved Transitous departures fixture (`Backend/fixtures/transitous-departures.json`) with its timestamps shifted to the present. Phase 3 was built where the live API and map tiles weren't reachable, so the map-based views (planner, Explore, travel time) still need screenshots taken against live data. See *Known limitations*.
+These three are live Transitous data and live map tiles, taken on 2026-12-03.
+
+**Where Should I Live?**: neighbourhoods ranked by commute to Dalhousie University, arriving by 9:00.
+
+![Where Should I Live in Halifax: a ranked list of neighbourhoods with commute times beside a dark map of Halifax where neighbourhoods are circled in green, amber and orange by commute and reachable stops are tinted the same way](docs/images/where-to-live-halifax.png)
+
+**Meet in the Middle**: Water St Terminal and Mumford Terminal, leaving at noon.
+
+![Meet in the Middle in Halifax: two starting points, numbered meeting spots on a dark map, and a list where the first suggestion reads You 14 minutes, Friend 15 minutes, Very fair](docs/images/meet-in-the-middle-halifax.png)
+
+**Spin a Trip**: Berlin Hbf, 30 minutes.
+
+![Spin a Trip in Berlin: a wheel of fun places reachable from Berlin Hbf landed on the Berliner Fernsehturm, with a card showing 11 minutes door to door and the next S9 at 09:36](docs/images/spin-a-trip-berlin.png)
+
+**Station Display mode** and **departures by line**: Berlin Hbf, rendered from the saved Transitous departures fixture (`Backend/fixtures/transitous-departures.json`) with its timestamps shifted to the present.
 
 ![Full-screen station display for Berlin Hbf: split-flap times, coloured line pills, destinations on split-flap tiles, platforms and remarks, a large clock and an amber ticker](docs/images/station-display.png)
 
@@ -126,6 +164,16 @@ The Vite dev server proxies `/api` to `http://localhost:5000`, so with both halv
 
 This was a staged rebuild of an earlier fetch-wrapper version of this project into something that reads as a product — a split-flap departure board UI and live map/trip tracking were the end goal. It was built in stages, one branch and one pull request each, so the history reads stage by stage.
 
+**Phase 4 — Canada + discovery (branch `phase-4-canada-discovery`):** planned in [`docs/phase-4-plan.md`](docs/phase-4-plan.md), with the live research results at its end.
+- **Stages 1–2**: the Canada/Germany switch and local time everywhere.
+  - Region-aware station search: MOTIS geocode is called directly, with a bias point and a country filter.
+  - `/api/reachable` now calls MOTIS one-to-all directly, which adds arrive-by and transfer counts.
+  - Halifax stop codes are dropped from place names.
+- **Stage 3**: hand-picked fun places and neighbourhoods for eight cities, positions checked against the live place search.
+- **Stage 4**: Spin a Trip.
+- **Stages 5–6**: Meet in the Middle and Where Should I Live?.
+- **Stage 7**: navigation (a Discover menu), home tiles, a live check of every page on the laptop, and this README.
+
 **Phase 3 — UI upgrade (branch `phase-3-ui`):** a staged plan in [`docs/ui-upgrade-plan.md`](docs/ui-upgrade-plan.md), one commit per stage:
 - **Stage 0**: a shared map shell (`BaseMap`) and design tokens: one colour per mode, plus line pills, segmented toggles, mode chips and countdowns.
 - **Stage 1**: backend support.
@@ -161,9 +209,10 @@ This was a staged rebuild of an earlier fetch-wrapper version of this project in
 - **The backend's in-memory cache is bounded by entry count, not bytes.** Downsampling the polyline made a long trip about 66 KB instead of ~1 MB, so this is far less likely to bite — but the bound is still entries, not memory.
 - **A rate-limited (429) request is retried without honoring `Retry-After`.** The backoff is exponential with jitter, but it doesn't read the header the upstream API may send saying exactly how long to wait, so a retry can still land before the API is ready to answer it.
 - **Most buses and trams have no real-time prediction.** In the saved Berlin Hbf sample all 114 bus and tram departures lacked one, against 14 of 90 rail ones (so 84% of rail had a prediction) — one station at one moment, a hint rather than a measured rate. They show their scheduled time, labelled SCHEDULED.
-- **Phase 3's new endpoints have not been run against live data yet.** The environment Phase 3 was built in couldn't reach `api.transitous.org`. So `/api/stops/nearby` (MOTIS `map/stops`) and `/api/reachable` (`one-to-all`) were built from the MOTIS OpenAPI schema and tested against **synthetic fixtures**: real Berlin stops, but made-up importance values and travel times (see [`docs/data-sources.md`](docs/data-sources.md)). The same applies to journey leg geometry. The saved journeys fixture has no leg shapes, so the planner falls back to straight lines between stops until it is run live. Capture real responses and re-check the adapters before deploying.
+- **Times follow the selected city, not each station.** A Vancouver stop looked at with Halifax selected shows Halifax time. Station search is ranked around the selected city, so this rarely comes up. Per-stop timezones would need the timezone carried through every response.
+- **The discovery features are only as good as their hand-picked lists.** Fun places, neighbourhoods and campuses are curated per city. Neighbourhood points are approximate centres, so a commute is "from about here", not from a street address. Where Should I Live? has no rents: there's no reliable free source.
+- **Discovery results depend on the time of day.** At 4 am in Halifax almost nothing runs, so Spin a Trip offers places within walking distance and Meet in the Middle may find nothing. That's correct, but it's worth demoing with a daytime time.
 - **The travel-time bands are an approximation.** They are walking circles around reached stops (80 m/min, at most 12 minutes of walking), not a street-network isochrone. Walls, rivers and motorways aren't taken into account.
-- **The home page's "Nearest major station" still uses the bundled list.** It picks the closest of about fifty major stations by straight-line distance. The Explore map now finds real nearby stops; the home preview hasn't been moved onto it.
 - **Saved commutes whose station can't be matched by name** stay visible, flagged "re-select station", and must be deleted and re-added — there's no edit flow yet. Old `/plan` links that carry old-style station ids aren't migrated.
 - **The vehicle marker glides between positions with a 1-second CSS transition, which also applies when the map is zoomed or panned** (and once on load, as the map fits the route), so for a moment the marker can lag behind the route line it sits on. Stage 6 accepted this; it should be limited to tick-driven updates.
 - **The vehicle's position follows the route polyline approximately, not exactly.** It works by finding the polyline vertex nearest each stop and walking the track between them — on a route that loops back through the same geographic area (some regional and tram lines do), the nearest-point match can pick the wrong pass through that area, putting the marker on a visually plausible but wrong segment.
