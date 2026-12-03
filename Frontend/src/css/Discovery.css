@@ -1,0 +1,231 @@
+/* Shared by Spin a Trip, Meet in the Middle and Where Should I Live?. */
+.discover-page { padding-top: 0.5rem; }
+.discover-head { max-width: 760px; margin-bottom: 1.6rem; }
+.discover-title { font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.08; margin: 0.4rem 0 0.6rem; }
+.discover-lead { color: var(--tf-muted); font-size: 0.98rem; margin: 0; max-width: 62ch; }
+
+.discover-card {
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+.discover-label {
+  display: block;
+  font-family: var(--tf-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  margin-bottom: 0.45rem;
+}
+.discover-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.discover-row .discover-label { margin: 0; }
+.discover-hint { color: var(--tf-muted); font-size: 0.82rem; margin: 0; }
+.discover-message { color: var(--tf-amber); font-size: 0.88rem; margin: 0; }
+.discover-card .form-label {
+  font-family: var(--tf-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+
+.place-picker { display: flex; flex-direction: column; gap: 0.35rem; }
+.place-picker-note { color: var(--tf-muted); font-size: 0.78rem; margin: 0; }
+.link-btn {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0.15rem 0;
+  color: var(--tf-amber);
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  min-height: 32px;
+}
+.link-btn:hover { text-decoration: underline; }
+.link-btn:disabled { color: var(--tf-muted); cursor: wait; }
+
+/* ── Vibe chips ───────────────────────────────────────── */
+.vibe-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.vibe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: 1px solid var(--tf-edge);
+  color: var(--tf-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: var(--tr);
+}
+.vibe-chip:hover { color: var(--tf-text); border-color: var(--tf-amber-dim); }
+.vibe-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── Spin a Trip ──────────────────────────────────────── */
+.spin-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.spin-btn {
+  width: 100%;
+  padding: 0.95rem;
+  border: 0;
+  background: var(--tf-amber);
+  color: var(--tf-void);
+  font-family: var(--tf-font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 179, 2, 0.25);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.spin-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(255, 179, 2, 0.35); }
+.spin-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+.spin-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
+
+.wheel { position: relative; width: min(440px, 100%); aspect-ratio: 1; }
+.wheel-svg { width: 100%; height: 100%; display: block; }
+.wheel-disc {
+  transform-origin: 200px 200px;
+  transition: transform 4.2s cubic-bezier(0.12, 0.72, 0.1, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-disc { transition: transform 0.3s linear; }
+}
+.wheel-rim { fill: #0d0f12; stroke: var(--tf-edge); stroke-width: 2; }
+.wheel-empty { fill: var(--tf-housing); stroke: var(--tf-edge); stroke-width: 2; stroke-dasharray: 6 8; }
+.wheel-label { font: 700 13px var(--tf-font-sans); fill: #08090b; }
+.wheel-bulb { fill: #3a3220; }
+.wheel-spinning .wheel-bulb { fill: var(--tf-amber); animation: bulb 0.5s steps(2) infinite; }
+@keyframes bulb { 50% { fill: #3a3220; } }
+.wheel-hub { fill: var(--tf-void); stroke: var(--tf-amber); stroke-width: 3; }
+.wheel-hub-text { font: 800 12px var(--tf-font-mono); fill: var(--tf-amber); letter-spacing: 0.1em; }
+.wheel-pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 30px solid var(--tf-amber);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+  z-index: 2;
+}
+
+.spin-result {
+  width: min(560px, 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cat) 12%, transparent), transparent 55%), var(--tf-housing);
+  border: 1px solid var(--cat);
+  padding: 1.3rem 1.4rem;
+  animation: resultIn 0.45s var(--ease) both;
+}
+@keyframes resultIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .spin-result { animation: none; } }
+.spin-cat {
+  display: inline-block;
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid;
+  padding: 0.2rem 0.5rem;
+}
+.spin-name { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0.6rem 0 0.4rem; line-height: 1.1; }
+.spin-why { color: var(--tf-text); margin: 0 0 0.8rem; }
+.spin-trip { color: var(--tf-muted); font-size: 0.88rem; margin: 0 0 0.5rem; }
+.spin-trip strong { color: var(--tf-text); }
+.spin-next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.9rem; margin: 0 0 1rem; }
+.spin-next-muted { color: var(--tf-muted); }
+.spin-next-cd { color: var(--tf-amber); font-weight: 600; }
+.spin-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (max-width: 860px) {
+  .spin-grid { grid-template-columns: 1fr; }
+  .spin-stage { order: -1; }
+}
+
+/* ── Map pages shared by Meet and Live ────────────────── */
+.discover-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+.discover-map { position: relative; height: min(72vh, 680px); min-height: 380px; }
+.discover-map .tf-map { height: 100%; }
+.discover-legend {
+  left: 12px;
+  bottom: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+.discover-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.discover-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+.rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.rank-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  padding: 0.8rem 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  width: 100%;
+  transition: var(--tr);
+}
+.rank-item:hover, .rank-item-active { border-color: var(--tf-amber); }
+.rank-num {
+  font-family: var(--tf-font-mono);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--tf-void);
+  background: var(--tf-amber);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-name { font-weight: 700; display: block; }
+.rank-sub { color: var(--tf-muted); font-size: 0.8rem; display: block; margin-top: 0.15rem; }
+.rank-meta { font-family: var(--tf-font-mono); font-size: 0.78rem; text-align: right; white-space: nowrap; }
+.rank-big { font-size: 1.15rem; font-weight: 800; display: block; }
+.rank-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.rank-links a { font-size: 0.66rem; padding: 0.3rem 0.55rem; }
+
+@media (max-width: 991.98px) {
+  .discover-split { grid-template-columns: 1fr; }
+  .discover-map { height: 52vh; order: -1; }
+}
