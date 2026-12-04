@@ -19,13 +19,12 @@ import './App.css';
 const TripDetail = lazy(() => import('./Pages/TripDetail'));
 const StationDisplay = lazy(() => import('./Pages/StationDisplay'));
 const Explore = lazy(() => import('./Pages/Explore'));
-const TravelTime = lazy(() => import('./Pages/TravelTime'));
 const SpinTrip = lazy(() => import('./Pages/SpinTrip'));
 const MeetMiddle = lazy(() => import('./Pages/MeetMiddle'));
 const WhereToLive = lazy(() => import('./Pages/WhereToLive'));
 
 // Pages laid out edge to edge under the navbar, map-first.
-const FULL_BLEED_PREFIXES = ['/plan', '/explore', '/reach'];
+const FULL_BLEED_PREFIXES = ['/plan', '/explore'];
 
 export default function App() {
   const location = useLocation();
@@ -80,14 +79,6 @@ export default function App() {
               element={
                 <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
                   <Explore />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/reach"
-              element={
-                <Suspense fallback={<div className="page-loading-fallback">Loading map…</div>}>
-                  <TravelTime />
                 </Suspense>
               }
             />

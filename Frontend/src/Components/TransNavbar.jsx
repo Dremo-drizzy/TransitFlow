@@ -8,7 +8,6 @@ const DISCOVER = [
   { to: '/spin', label: 'Spin a Trip', hint: 'Somewhere fun, picked for you' },
   { to: '/meet', label: 'Meet in the Middle', hint: 'A fair spot for two' },
   { to: '/live', label: 'Where should I live?', hint: 'Neighbourhoods by commute' },
-  { to: '/reach', label: 'Travel-time map', hint: 'How far you get in an hour' },
 ];
 
 export default function TransNavbar() {

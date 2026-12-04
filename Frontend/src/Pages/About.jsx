@@ -7,9 +7,8 @@ export default function About() {
       <p className="text-muted">
         TransitFlow is a map-first public transit app for Canada and Germany: a journey
         planner that draws every connection on a map, live departure boards
-        (with a full-screen station display mode), an Explore map of every
-        stop around you, and a travel-time map of how far transit gets you
-        in an hour — plus three ways to discover a city: Spin a Trip (a wheel
+        (with a full-screen station display mode), and an Explore map of every
+        stop around you — plus three ways to discover a city: Spin a Trip (a wheel
         of fun places you can reach right now), Meet in the Middle (a fair
         place for two people to meet) and Where Should I Live? (every
         neighbourhood ranked by commute to your campus or work). It covers

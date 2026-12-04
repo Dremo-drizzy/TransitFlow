@@ -52,7 +52,7 @@ body::before {
   padding-bottom: 8%;
 }
 
-/* Map-first pages (planner, Explore, travel time) fill the window under the
+/* Map-first pages (planner, Explore) fill the window under the
  * navbar edge to edge, instead of sitting in the padded content column. */
 .app-wrapper.app-fullbleed {
   padding-top: var(--tf-nav-h);

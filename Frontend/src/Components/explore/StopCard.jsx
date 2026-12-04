@@ -46,12 +46,6 @@ export default function StopCard({ stop, distance, onClose }) {
         </Link>
         <Link className="icon-btn" to={`/plan?${q({ from: stop.id, fromName: stop.name })}`}>From here</Link>
         <Link className="icon-btn" to={`/plan?${q({ to: stop.id, toName: stop.name })}`}>To here</Link>
-        <Link
-          className="icon-btn"
-          to={`/reach?${q({ lat: stop.latitude, lon: stop.longitude, name: stop.name })}`}
-        >
-          Travel time map
-        </Link>
       </div>
 
       <div className="stop-card-next">

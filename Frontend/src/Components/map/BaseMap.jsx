@@ -5,7 +5,7 @@ import '../../css/BaseMap.css';
 
 /**
  * The one map shell every map in the app uses — the trip page, the journey
- * planner, Explore and the travel-time map — so tiles, the dark treatment,
+ * planner, Explore and the discovery pages — so tiles, the dark treatment,
  * attribution and controls are styled once. Leaflet is only imported by
  * route-level chunks that are lazy-loaded, never by the home page.
  */

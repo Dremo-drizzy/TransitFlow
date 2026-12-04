@@ -1,6 +1,6 @@
 # TransitFlow
 
-TransitFlow is a map-first public transport app for **Canada and Germany**: a journey planner that draws every connection on a map, live departure boards with a full-screen station display, an Explore map of every stop around you, and a travel-time map of how far transit gets you in an hour. It also has three ways to discover a city: **Spin a Trip**, **Meet in the Middle** and **Where Should I Live?**. It is built on [Transitous](https://transitous.org) open transit data.
+TransitFlow is a map-first public transport app for **Canada and Germany**: a journey planner that draws every connection on a map, live departure boards with a full-screen station display and an Explore map of every stop around you. It also has three ways to discover a city: **Spin a Trip**, **Meet in the Middle** and **Where Should I Live?**. It is built on [Transitous](https://transitous.org) open transit data.
 
 It covers Halifax, Toronto, Montréal and Vancouver, and Berlin, Munich, Hamburg and Cologne. Canada (Halifax) is the default; a CA | DE switch in the navbar changes country and city.
 
@@ -44,13 +44,10 @@ It covers Halifax, Toronto, Montréal and Vancouver, and Berlin, Munich, Hamburg
   - Rows are sized to the screen, with a big clock and a cancellation ticker.
   - It refreshes itself, supports the browser's full-screen mode, and hides its controls when idle.
 - **Explore** (`/explore`): pan anywhere and the stops there load, coloured by the biggest mode each one serves.
-  - Pick a stop to see its next departures, walking distance, and links to its board, the planner and the travel-time map.
+  - Pick a stop to see its next departures, walking distance, and links to its board and the planner.
   - Includes station search and "Use my location".
   - A side list of the nearest stops is the map's keyboard-accessible text equivalent.
-- **Travel-time map** (`/reach`): pick a start (a station, a click on the map, or a stop in Explore) and see everywhere transit reaches within 30, 45 or 60 minutes as warm-to-cool bands.
-  - Each band is the union of walking circles around every stop reached before the band's time runs out.
-  - The panel lists how many places fall in each band and the furthest places you can reach.
-- **One design system across the app**: one colour per transport mode, used for line pills, filter chips, timeline bars, map routes and stop markers alike, plus a shared map shell for all four maps.
+- **One design system across the app**: one colour per transport mode, used for line pills, filter chips, timeline bars, map routes and stop markers alike, plus a shared map shell for every map.
 
 **From earlier phases:**
 
@@ -183,7 +180,7 @@ This was a staged rebuild of an earlier fetch-wrapper version of this project in
 - **Stage 2**: the map-first journey planner.
 - **Stage 3**: departure board redesign (By line view, pagination) and Station Display mode.
 - **Stage 4**: the Explore map.
-- **Stage 5**: the travel-time map.
+- **Stage 5**: the travel-time map (later removed in Phase 4; its one-to-all endpoint now powers the discovery features).
 - **Stage 6**: integration (navigation, home feature tiles, a sticky trip map) and polish.
 
 **Complete:**
@@ -212,7 +209,7 @@ This was a staged rebuild of an earlier fetch-wrapper version of this project in
 - **Times follow the selected city, not each station.** A Vancouver stop looked at with Halifax selected shows Halifax time. Station search is ranked around the selected city, so this rarely comes up. Per-stop timezones would need the timezone carried through every response.
 - **The discovery features are only as good as their hand-picked lists.** Fun places, neighbourhoods and campuses are curated per city. Neighbourhood points are approximate centres, so a commute is "from about here", not from a street address. Where Should I Live? has no rents: there's no reliable free source.
 - **Discovery results depend on the time of day.** At 4 am in Halifax almost nothing runs, so Spin a Trip offers places within walking distance and Meet in the Middle may find nothing. That's correct, but it's worth demoing with a daytime time.
-- **The travel-time bands are an approximation.** They are walking circles around reached stops (80 m/min, at most 12 minutes of walking), not a street-network isochrone. Walls, rivers and motorways aren't taken into account.
+- **Walking times in the discovery features are an approximation.** They use straight-line distance at 80 m/min, not the street network, so walls, rivers and motorways aren't taken into account.
 - **Saved commutes whose station can't be matched by name** stay visible, flagged "re-select station", and must be deleted and re-added — there's no edit flow yet. Old `/plan` links that carry old-style station ids aren't migrated.
 - **The vehicle marker glides between positions with a 1-second CSS transition, which also applies when the map is zoomed or panned** (and once on load, as the map fits the route), so for a moment the marker can lag behind the route line it sits on. Stage 6 accepted this; it should be limited to tick-driven updates.
 - **The vehicle's position follows the route polyline approximately, not exactly.** It works by finding the polyline vertex nearest each stop and walking the track between them — on a route that loops back through the same geographic area (some regional and tram lines do), the nearest-point match can pick the wrong pass through that area, putting the marker on a visually plausible but wrong segment.

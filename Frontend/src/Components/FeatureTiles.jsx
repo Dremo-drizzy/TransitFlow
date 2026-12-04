@@ -44,14 +44,6 @@ const ICONS = {
       <path d="M31 31l9 9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   ),
-  reach: (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="18" stroke="currentColor" strokeWidth="1.5" opacity="0.35" />
-      <circle cx="24" cy="24" r="12" stroke="currentColor" strokeWidth="1.5" opacity="0.65" />
-      <circle cx="24" cy="24" r="6" stroke="currentColor" strokeWidth="2" />
-      <circle cx="24" cy="24" r="2" fill="currentColor" />
-    </svg>
-  ),
   display: (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <rect x="4" y="8" width="40" height="26" stroke="currentColor" strokeWidth="2" />
@@ -70,7 +62,6 @@ const DISCOVER = (city) => [
 const TOOLS = [
   { key: 'plan', to: '/plan', title: 'Plan a journey', text: 'Compare connections on a map, leg by leg, with live delays.' },
   { key: 'explore', to: '/explore', title: 'Explore stops', text: 'Pan the map to find every stop near you and what leaves next.' },
-  { key: 'reach', to: '/reach', title: 'Travel-time map', text: 'See how far transit takes you in 15, 30 or 60 minutes.' },
   { key: 'display', title: 'Station display', text: 'Turn any board into a full-screen split-flap station sign.', hint: 'Open from any departures board' },
 ];
 
