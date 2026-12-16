@@ -1,0 +1,174 @@
+/* Shared UI primitives: line pills, segmented toggle, mode chips,
+ * countdowns. The same flat, hard-edged language as the rest of the board. */
+
+.line-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--tf-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid;
+  border-radius: 3px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.line-pill-sm { font-size: 0.68rem; padding: 0.22rem 0.4rem; }
+.line-pill-md { font-size: 0.78rem; padding: 0.3rem 0.5rem; }
+.line-pill-lg { font-size: 1rem; padding: 0.4rem 0.65rem; min-width: 3.2rem; justify-content: center; }
+
+/* ── Segmented toggle ─────────────────────────────────── */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--tf-edge);
+  background: var(--tf-housing);
+  padding: 2px;
+  gap: 2px;
+}
+.segmented-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  background: transparent;
+  border: 0;
+  padding: 0.42rem 0.8rem;
+  cursor: pointer;
+  transition: var(--tr);
+}
+.segmented-option:hover { color: var(--tf-text); }
+.segmented-option-active,
+.segmented-option-active:hover {
+  background: var(--tf-amber);
+  color: var(--tf-void);
+}
+
+/* ── Mode chips ───────────────────────────────────────── */
+.mode-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  background: transparent;
+  border: 1px solid var(--tf-edge);
+  padding: 0.38rem 0.7rem;
+  cursor: pointer;
+  transition: var(--tr);
+}
+.mode-chip:hover { color: var(--tf-text); border-color: var(--tf-amber-dim); }
+.mode-chip-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.mode-chips-compact .mode-chip { padding: 0.28rem 0.5rem; font-size: 0.66rem; }
+
+/* ── Countdown ────────────────────────────────────────── */
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.countdown-later { color: var(--tf-text); }
+.countdown-soon,
+.countdown-now { color: var(--tf-amber); }
+.countdown-past { color: var(--tf-muted); }
+.countdown-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: countdownPulse 1.4s ease-in-out infinite;
+}
+@keyframes countdownPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown-dot { animation: none; }
+}
+
+/* ── Small shared bits ────────────────────────────────── */
+.section-eyebrow {
+  font-family: var(--tf-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tf-amber);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tf-text);
+  background: var(--tf-housing);
+  border: 1px solid var(--tf-edge);
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  transition: var(--tr);
+  text-decoration: none;
+}
+.icon-btn:hover:not(:disabled) { border-color: var(--tf-amber); color: var(--tf-amber); }
+.icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.icon-btn-primary {
+  background: var(--tf-amber);
+  border-color: var(--tf-amber);
+  color: var(--tf-void);
+}
+.icon-btn-primary:hover:not(:disabled) { background: #ffc233; color: var(--tf-void); }
+
+.switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--tf-text);
+  cursor: pointer;
+  user-select: none;
+}
+.switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track {
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--tf-edge);
+  background: var(--tf-flap);
+  position: relative;
+  transition: var(--tr);
+  flex-shrink: 0;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--tf-muted);
+  transition: var(--tr);
+}
+.switch-row input:checked + .switch-track { background: rgba(255, 179, 2, 0.18); border-color: var(--tf-amber); }
+.switch-row input:checked + .switch-track::after { left: 16px; background: var(--tf-amber); }
+.switch-row input:focus-visible + .switch-track { outline: 2px solid var(--tf-amber); outline-offset: 2px; }

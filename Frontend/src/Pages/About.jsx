@@ -5,7 +5,15 @@ export default function About() {
     <Container fluid="lg" className="py-5">
       <h2>About TransitFlow</h2>
       <p className="text-muted">
-        TransitFlow is a German public transit journey planner. Timetables,
+        TransitFlow is a map-first public transit app for Canada and Germany: a journey
+        planner that draws every connection on a map, live departure boards
+        (with a full-screen station display mode), and an Explore map of every
+        stop around you — plus three ways to discover a city: Spin a Trip (a wheel
+        of fun places you can reach right now), Meet in the Middle (a fair
+        place for two people to meet) and Where Should I Live? (every
+        neighbourhood ranked by commute to your campus or work). It covers
+        Halifax, Toronto, Montréal and Vancouver, and Berlin, Munich, Hamburg
+        and Cologne. Timetables,
         departures and routes come from{' '}
         <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">
           Transitous

@@ -4,29 +4,36 @@ import { Link } from 'react-router-dom';
 import { useDepartures } from '../hooks/useDepartures';
 import { useResolvedStation } from '../hooks/useResolvedStation';
 import { getUserLocation, formatTime, displayTime, departureKey, sortByShownTime } from '../utils/transportUtils';
-import { nearestStation } from '../utils/stations';
-import { MAJOR_STATIONS } from '../data/majorStations';
+import { getNearbyStops } from '../apis/api';
+import { byDistance } from '../utils/explore';
+import { useRegion } from '../context/useRegion';
+import LinePill from './ui/LinePill';
 import '../css/LiveDeparturesPreview.css';
 
-// Looked up by name, never by a hard-coded id: station ids differ between
-// data sources and datasets (see utils/stations.js).
-const DEFAULT_PLACE = { name: 'Berlin Hbf' };
 const PREVIEW_ROWS = 8;
+// How far around the person to look for a stop: about 1.5 km each way.
+const NEAR_LAT = 0.014;
+const NEAR_LON = 0.02;
 
 export default function LiveDeparturesPreview() {
+  // The city's main station, looked up by name and position, never by a
+  // hard-coded id: ids differ between datasets (see utils/stations.js).
+  const { city } = useRegion();
+  const DEFAULT_PLACE = city.station;
   const [nearest, setNearest] = useState(null); // { station, distanceM }
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState(false);
 
   // Geolocation only happens on request — a first-time visitor used to get a
-  // browser permission prompt before seeing anything. Berlin Hbf renders
-  // either way.
-  const place = nearest
-    ? { name: nearest.station.name, location: nearest.station }
-    : DEFAULT_PLACE;
-  const { data: station, isLoading: resolving, isError: resolveFailed } = useResolvedStation(place);
+  // browser permission prompt before seeing anything. The city's main
+  // station renders either way. A nearest stop comes with its real id from
+  // the map lookup, so it needs no name search.
+  const resolved = useResolvedStation(nearest ? null : DEFAULT_PLACE);
+  const station = nearest ? nearest.station : resolved.data;
+  const resolving = nearest ? false : resolved.isLoading;
+  const resolveFailed = nearest ? false : resolved.isError;
 
-  const stopName = station?.name || place.name;
+  const stopName = station?.name || DEFAULT_PLACE.name;
   const { data, isLoading: loadingDepartures, error } = useDepartures(station?.id, { duration: 60 });
   const isLoading = resolving || loadingDepartures;
   // A preview, not the board: a large interchange has well over a hundred
@@ -34,14 +41,18 @@ export default function LiveDeparturesPreview() {
   // click away).
   const departures = sortByShownTime(data?.departures).slice(0, PREVIEW_ROWS);
 
-  // "Nearest major station", not "nearest stop": the stations are a bundled
-  // list of the ~50 largest, found by straight-line distance in the browser.
-  // The transit data source has no nearby-stops lookup to ask instead.
+  // The real nearest stop, from the same map lookup Explore uses — in
+  // Halifax or Berlin alike.
   const handleNearest = () => {
     setLocating(true);
     setLocationError(false);
     getUserLocation()
-      .then(({ lat, lon }) => setNearest(nearestStation(MAJOR_STATIONS, { lat, lon })))
+      .then(async ({ lat, lon }) => {
+        const stops = await getNearbyStops([lat - NEAR_LAT, lon - NEAR_LON, lat + NEAR_LAT, lon + NEAR_LON]);
+        const [best] = byDistance(stops, { lat, lon });
+        if (!best) throw new Error('No stop nearby');
+        setNearest({ station: { id: best.id, name: best.name }, distanceM: best.distance });
+      })
       .catch(() => setLocationError(true))
       .finally(() => setLocating(false));
   };
@@ -67,7 +78,7 @@ export default function LiveDeparturesPreview() {
             onClick={handleNearest}
             disabled={locating}
           >
-            {locating ? 'Locating…' : 'Nearest major station'}
+            {locating ? 'Locating…' : 'Nearest stop'}
           </Button>
         </div>
       </Card.Header>
@@ -75,8 +86,7 @@ export default function LiveDeparturesPreview() {
       {nearest && (
         <div className="px-3 pt-2">
           <p className="text-muted mb-0 small">
-            Nearest major station to you: {nearest.station.name}, {nearest.distanceM < 1000 ? 'less than 1 km' : `about ${Math.round(nearest.distanceM / 1000)} km`} away
-            (straight-line, from a list of about fifty major stations).
+            Nearest stop to you: {nearest.station.name}, about {Math.max(10, Math.round(nearest.distanceM / 10) * 10)} m away.
           </p>
         </div>
       )}
@@ -84,7 +94,7 @@ export default function LiveDeparturesPreview() {
       {locationError && (
         <div className="px-3 pt-2">
           <p className="text-muted mb-0 small">
-            Could not get your location — showing {DEFAULT_PLACE.name} instead.
+            Could not find a stop near you — showing {DEFAULT_PLACE.name} instead.
           </p>
         </div>
       )}
@@ -121,7 +131,7 @@ export default function LiveDeparturesPreview() {
             {/* The real time when there is one — the list is sorted by it. */}
             <div className="departure-time">{formatTime(displayTime(dep.plannedWhen, dep.when, dep.cancelled).time)}</div>
             <div className="departure-line">
-              {dep.line?.name || dep.tripId}
+              <LinePill product={dep.line?.product} name={dep.line?.name || dep.tripId} size="sm" />
             </div>
             <div className="departure-direction">{dep.direction}</div>
             <div className="departure-platform">{dep.platform || '—'}</div>

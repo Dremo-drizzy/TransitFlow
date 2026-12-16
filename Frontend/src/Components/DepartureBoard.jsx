@@ -6,6 +6,8 @@ import { formatTime, getDepartureStatus, shortPlatform, displayTime, departureKe
 import { otherStopName } from '../utils/stations';
 import FlapTime from './FlapTime';
 import SplitFlap from './SplitFlap';
+import LineCards from './departures/LineCards';
+import LinePill from './ui/LinePill';
 import '../css/DepartureBoard.css';
 
 function SkeletonRow() {
@@ -47,7 +49,7 @@ function DepartureRow({ dep, stationName }) {
         )}
       </div>
       <div className="db-cell db-line" role="cell">
-        <span className="db-line-pill">{dep.line?.name || dep.tripId}</span>
+        <LinePill product={dep.line?.product} name={dep.line?.name || dep.tripId} />
       </div>
       <div className="db-cell db-destination" role="cell">
         <span className="db-destination-name">{dep.direction}</span>
@@ -89,7 +91,13 @@ function DepartureRow({ dep, stationName }) {
 // Departures.jsx re-renders once a second for its own header clock —
 // without this, that tick cascaded down and re-rendered every single row
 // along with it, even though none of their data had actually changed.
-function DepartureBoard({ stopId, filters = {}, stationName }) {
+// The board view shows this many rows before "Show more": a big interchange
+// has ~200 departures an hour, and rendering all of them made the page over
+// 13,000 px tall.
+const PAGE_SIZE = 30;
+
+function DepartureBoard({ stopId, filters = {}, stationName, view = 'board', now }) {
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const { data, isLoading, error, refetch, dataUpdatedAt } = useDepartures(stopId, {
     duration: 60,
     ...filters,
@@ -105,6 +113,19 @@ function DepartureBoard({ stopId, filters = {}, stationName }) {
   }, [dataUpdatedAt]);
 
   const isRateLimited = error?.status === 429;
+
+  if (view === 'lines' && !isLoading && !error && departures.length > 0) {
+    return (
+      <>
+        <div className="visually-hidden" aria-live="polite">{announcement}</div>
+        <LineCards departures={departures} now={now ?? new Date(dataUpdatedAt || Date.now())} />
+        <p className="db-footnote">Real-time predictions aren&apos;t available from all operators.</p>
+      </>
+    );
+  }
+
+  const visible = departures.slice(0, limit);
+  const hidden = departures.length - visible.length;
 
   return (
     <>
@@ -143,12 +164,17 @@ function DepartureBoard({ stopId, filters = {}, stationName }) {
         </div>
       ) : (
         <div className="db-body" role="rowgroup">
-          {departures.map((dep) => (
+          {visible.map((dep) => (
             <DepartureRow dep={dep} stationName={stationName} key={departureKey(dep)} />
           ))}
         </div>
       )}
     </div>
+    {hidden > 0 && !isLoading && !error && (
+      <button type="button" className="icon-btn db-more" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+        Show {Math.min(hidden, PAGE_SIZE)} more · {hidden} later in the next hour
+      </button>
+    )}
     {departures.length > 0 && !isLoading && !error && (
       <p className="db-footnote">Real-time predictions aren&apos;t available from all operators.</p>
     )}

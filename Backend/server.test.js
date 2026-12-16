@@ -11,6 +11,8 @@ vi.mock('./source.js', () => ({
     departures: vi.fn(),
     journeys: vi.fn(),
     trip: vi.fn(),
+    nearbyStops: vi.fn(),
+    reachable: vi.fn(),
   },
 }));
 
@@ -173,6 +175,88 @@ describe('server', () => {
       source.locations.mockRejectedValueOnce(sourceError(504, 'Upstream request timed out'));
       const res = await request(app).get('/api/locations').query({ query: 'test-query-504' });
       expect(res.status).toBe(504);
+    });
+  });
+
+  describe('nearby stops', () => {
+    it('passes a rounded bounding box to the source', async () => {
+      source.nearbyStops.mockResolvedValueOnce([]);
+      const res = await request(app).get('/api/stops/nearby').query({ bbox: '52.50011,13.35,52.54,13.41' });
+      expect(res.status).toBe(200);
+      expect(source.nearbyStops).toHaveBeenCalledWith({ minLat: 52.5, minLon: 13.35, maxLat: 52.54, maxLon: 13.41 });
+    });
+
+    it.each([
+      ['missing', undefined],
+      ['malformed', '1,2,3'],
+      ['inverted', '52.6,13.4,52.5,13.5'],
+      ['too large', '50,8,52,10'],
+    ])('rejects a %s bbox with 400', async (_label, bbox) => {
+      const res = await request(app).get('/api/stops/nearby').query(bbox ? { bbox } : {});
+      expect(res.status).toBe(400);
+      expect(source.nearbyStops).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reachable', () => {
+    it('validates coordinates and caps the duration at an hour', async () => {
+      const tooLong = await request(app).get('/api/reachable').query({ latitude: '52.5', longitude: '13.4', maxDuration: '120' });
+      expect(tooLong.status).toBe(400);
+      const noLat = await request(app).get('/api/reachable').query({ longitude: '13.4' });
+      expect(noLat.status).toBe(400);
+      expect(source.reachable).not.toHaveBeenCalled();
+    });
+
+    it('runs with the default 30 minutes and passes product flags through', async () => {
+      source.reachable.mockResolvedValueOnce({ maxDuration: 30, stops: [] });
+      const res = await request(app).get('/api/reachable').query({ latitude: '52.11', longitude: '13.11', bus: 'false' });
+      expect(res.status).toBe(200);
+      const arg = source.reachable.mock.calls[0][0];
+      expect(arg).toMatchObject({ latitude: 52.11, longitude: 13.11, maxDuration: 30 });
+      expect(arg.query.bus).toBe('false');
+    });
+
+    it('passes arriveBy through as a boolean', async () => {
+      source.reachable.mockResolvedValueOnce({ maxDuration: 45, stops: [] });
+      await request(app).get('/api/reachable').query({ latitude: '44.6', longitude: '-63.6', maxDuration: '45', arriveBy: 'true' });
+      expect(source.reachable.mock.calls.at(-1)[0]).toMatchObject({ maxDuration: 45, arriveBy: true });
+    });
+
+    it('has its own, lower, rate limit', async () => {
+      source.reachable.mockResolvedValue({ maxDuration: 30, stops: [] });
+      const statuses = [];
+      for (let i = 0; i < 14; i++) {
+        const res = await request(app).get('/api/reachable').query({ latitude: '48.1', longitude: String(11 + i / 100) });
+        statuses.push(res.status);
+      }
+      expect(statuses).toContain(429);
+    });
+  });
+
+  describe('journeys paging', () => {
+    it('rejects earlierThan and laterThan together', async () => {
+      const res = await request(app).get('/api/journeys').query({ from: 'a', to: 'b', earlierThan: 'x', laterThan: 'y' });
+      expect(res.status).toBe(400);
+    });
+
+    it('passes a page cursor through', async () => {
+      source.journeys.mockResolvedValueOnce({ journeys: [] });
+      await request(app).get('/api/journeys').query({ from: 'pa', to: 'pb', laterThan: 'LATER|123' });
+      expect(source.journeys.mock.calls[0][0]).toMatchObject({ from: 'pa', to: 'pb', laterThan: 'LATER|123' });
+    });
+  });
+
+  describe('region-aware station search', () => {
+    it('passes region and a bias point through', async () => {
+      source.locations.mockResolvedValueOnce([]);
+      const res = await request(app).get('/api/locations').query({ query: 'Union', region: 'ca', near: '43.65,-79.38' });
+      expect(res.status).toBe(200);
+      expect(source.locations).toHaveBeenCalledWith({ query: 'Union', results: 10, region: 'ca', near: { latitude: 43.65, longitude: -79.38 } });
+    });
+
+    it('rejects an unknown region or a malformed point', async () => {
+      expect((await request(app).get('/api/locations').query({ query: 'Union', region: 'fr' })).status).toBe(400);
+      expect((await request(app).get('/api/locations').query({ query: 'Union', near: 'x,y' })).status).toBe(400);
     });
   });
 });

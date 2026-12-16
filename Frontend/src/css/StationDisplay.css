@@ -1,0 +1,168 @@
+/* A station's own departure display, full screen. Everything scales off the
+ * viewport so the same page works on a laptop and a wall-mounted TV. */
+.sd {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at top, rgba(255, 179, 2, 0.06), transparent 60%),
+    #050607;
+  color: var(--tf-text);
+  padding: 2.4vh 2.6vw 0;
+  overflow: hidden;
+}
+.sd-idle,
+.sd-idle * { cursor: none; }
+
+.split-flap-display { --sf-size: clamp(26px, 4.4vh, 54px); }
+
+.sd-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.8vh;
+  border-bottom: 2px solid var(--tf-amber);
+}
+.sd-eyebrow {
+  font-family: var(--tf-font-mono);
+  font-size: clamp(0.7rem, 1.3vh, 0.95rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tf-amber);
+}
+.sd-name {
+  font-size: clamp(1.8rem, 5.6vh, 4.2rem);
+  margin: 0.4vh 0 0;
+  color: var(--tf-text);
+  letter-spacing: -0.02em;
+}
+.sd-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6vh;
+}
+.sd-date {
+  font-family: var(--tf-font-mono);
+  font-size: clamp(0.75rem, 1.5vh, 1.05rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+
+.sd-cols,
+.sd-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 13%) minmax(110px, 10%) 1fr 7% minmax(160px, 17%);
+  align-items: center;
+  gap: 1.6vw;
+}
+.sd-cols {
+  padding: 1.3vh 0 0.9vh;
+  font-family: var(--tf-font-mono);
+  font-size: clamp(0.62rem, 1.15vh, 0.85rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+.sd-col-pl { text-align: right; }
+
+.sd-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.sd-row {
+  min-height: 74px;
+  padding: 0.9vh 0;
+  border-bottom: 1px solid rgba(37, 42, 50, 0.7);
+  animation: sdIn 0.5s var(--ease) both;
+}
+.sd-row:nth-child(odd) { background: rgba(255, 255, 255, 0.012); }
+@keyframes sdIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-row { animation: none; }
+}
+.sd-row-cancelled .sd-dest { opacity: 0.45; }
+.sd-dest { min-width: 0; overflow: hidden; }
+.sd-dest .split-flap { max-width: 100%; }
+.sd-pl { display: flex; justify-content: flex-end; }
+.sd-line .line-pill { font-size: clamp(0.85rem, 2vh, 1.4rem); }
+.sd-remark {
+  font-family: var(--tf-font-mono);
+  font-size: clamp(0.78rem, 1.75vh, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-message {
+  padding: 4vh 0;
+  font-family: var(--tf-font-mono);
+  font-size: clamp(1rem, 2.4vh, 1.6rem);
+  color: var(--tf-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sd-ticker {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0 -2.6vw;
+  padding: 1.2vh 2.6vw;
+  background: var(--tf-amber);
+  color: var(--tf-void);
+  font-family: var(--tf-font-mono);
+  font-weight: 700;
+  font-size: clamp(0.75rem, 1.6vh, 1.1rem);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sd-ticker-track {
+  display: flex;
+  gap: 4rem;
+  flex: 1;
+  animation: sdTicker 40s linear infinite;
+}
+.sd-ticker-track span::before { content: '▸ '; }
+@keyframes sdTicker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-ticker-track { animation: none; }
+}
+.sd-updated {
+  flex-shrink: 0;
+  padding-left: 1rem;
+  border-left: 2px solid rgba(8, 9, 11, 0.35);
+}
+
+.sd-controls {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.6rem;
+  transition: opacity 0.4s var(--ease);
+}
+.sd-idle .sd-controls { opacity: 0; pointer-events: none; }
+
+@media (max-width: 900px) {
+  .sd-cols,
+  .sd-row { grid-template-columns: auto auto 1fr auto; }
+  .sd-cols span:last-child,
+  .sd-remark { display: none; }
+  .split-flap-display { --sf-size: 26px; }
+}

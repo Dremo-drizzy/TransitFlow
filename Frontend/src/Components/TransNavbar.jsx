@@ -1,9 +1,18 @@
 import React from 'react';
-import { Navbar, Nav, Container, Button } from 'react-bootstrap';
-import { Link, NavLink } from 'react-router-dom';
+import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import RegionSwitcher from './RegionSwitcher';
 import '../css/TransNavbar.css';
 
+const DISCOVER = [
+  { to: '/spin', label: 'Spin a Trip', hint: 'Somewhere fun, picked for you' },
+  { to: '/meet', label: 'Meet in the Middle', hint: 'A fair spot for two' },
+  { to: '/live', label: 'Where should I live?', hint: 'Neighbourhoods by commute' },
+];
+
 export default function TransNavbar() {
+  const { pathname } = useLocation();
+  const inDiscover = DISCOVER.some((d) => pathname.startsWith(d.to));
   return (
     <Navbar expand="lg" className="navbar-custom bg-black px-3 fixed-top">
       <Container fluid>
@@ -30,13 +39,28 @@ export default function TransNavbar() {
         <Navbar.Toggle aria-controls="main-nav" />
 
         <Navbar.Collapse id="main-nav">
-          <Nav className="main-nav ms-auto gap-3">
+          <Nav className="main-nav ms-auto gap-3 align-items-lg-center">
             <Nav.Link as={NavLink} to="/">Home</Nav.Link>
             <Nav.Link as={NavLink} to="/plan">Plan</Nav.Link>
+            <Nav.Link as={NavLink} to="/explore">Explore</Nav.Link>
+            <NavDropdown
+              title="Discover"
+              id="discover-menu"
+              className={`discover-dropdown${inDiscover ? ' active' : ''}`}
+              menuVariant="dark"
+            >
+              {DISCOVER.map((d) => (
+                <NavDropdown.Item key={d.to} as={NavLink} to={d.to} className="discover-item">
+                  <span className="discover-item-label">{d.label}</span>
+                  <span className="discover-item-hint">{d.hint}</span>
+                </NavDropdown.Item>
+              ))}
+            </NavDropdown>
             <Nav.Link as={NavLink} to="/commutes">Commutes</Nav.Link>
           </Nav>
-
-          
+          <div className="ms-lg-4 my-2 my-lg-0">
+            <RegionSwitcher />
+          </div>
         </Navbar.Collapse>
       </Container>
     </Navbar>

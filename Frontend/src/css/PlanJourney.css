@@ -1,37 +1,191 @@
-.plan-page {
-  padding-top: 30px;
+/* ── Map-first planner: panel left, map right ─────────── */
+.plan-shell {
+  display: grid;
+  grid-template-columns: minmax(360px, 460px) 1fr;
+  height: calc(100vh - var(--tf-nav-h));
+  min-height: 560px;
+  border-bottom: 1px solid var(--tf-edge);
 }
 
-.plan-page-header {
-  margin-bottom: 20px;
+.plan-panel {
+  overflow-y: auto;
+  padding: 1.6rem 1.4rem 2rem;
+  border-right: 1px solid var(--tf-edge);
+  background: linear-gradient(to bottom, rgba(16, 18, 22, 0.96), rgba(8, 9, 11, 0.98));
+  scrollbar-width: thin;
+  scrollbar-color: var(--tf-edge) transparent;
 }
 
-.plan-page-header h2 {
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  margin-bottom: 0.2rem;
+.plan-panel-header { margin-bottom: 1.1rem; }
+.plan-title {
+  font-size: 1.9rem;
+  margin: 0.35rem 0 0;
 }
 
-.results-header {
+.plan-map {
+  position: relative;
+  min-width: 0;
+}
+.plan-map .tf-map { border: 0; }
+.plan-map-loading {
+  height: 100%;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
+  justify-content: center;
+  color: var(--tf-muted);
+  font-family: var(--tf-font-mono);
+  font-size: 0.8rem;
 }
 
-.results-header .section-label {
-  flex: 1;
-  margin-bottom: 0;
+.plan-map-toggle {
+  top: 12px;
+  right: 12px;
+  font-family: var(--tf-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tf-text);
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+  display: none; /* mobile only */
 }
 
-.journey-skeleton-list {
+.plan-map-legend {
+  left: 12px;
+  bottom: 28px;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+.plan-map-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend-dot { display: inline-block; width: 9px; height: 9px; }
+.legend-origin { background: var(--tf-amber); border-radius: 50%; }
+.legend-transfer { border: 2px solid var(--tf-text); border-radius: 50%; }
+.legend-destination { background: var(--tf-text); }
+
+/* ── Options disclosure ───────────────────────────────── */
+.plan-options {
+  border: 1px solid var(--tf-edge);
+  background: var(--tf-housing);
+}
+.plan-options summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.plan-options summary::-webkit-details-marker { display: none; }
+.plan-options summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--tf-amber);
+  font-size: 0.95rem;
+}
+.plan-options[open] summary::after { content: '−'; }
+.plan-options summary:hover { color: var(--tf-text); }
+.plan-options-count {
+  background: var(--tf-amber);
+  color: var(--tf-void);
+  font-size: 0.62rem;
+  padding: 0.05rem 0.4rem;
+}
+.plan-options-body {
+  padding: 0.2rem 0.8rem 0.9rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.7rem;
+}
+.plan-options-label {
+  font-family: var(--tf-font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
 }
 
+/* ── Results ──────────────────────────────────────────── */
+.plan-results { margin-top: 1.5rem; }
+.plan-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.plan-results-count {
+  font-family: var(--tf-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tf-muted);
+}
+.plan-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.plan-page-btn { width: 100%; margin: 0.65rem 0; }
+.plan-message { color: var(--tf-muted); font-size: 0.85rem; margin-top: 0.6rem; }
+
+.journey-skeleton-list { display: flex; flex-direction: column; gap: 0.65rem; }
 .journey-skeleton-card {
   border: 1px solid var(--tf-edge);
   background: var(--tf-housing);
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
+}
+
+/* ── Mobile: map on top, results as a sheet over it ──── */
+@media (max-width: 991.98px) {
+  .plan-shell {
+    display: flex;
+    flex-direction: column-reverse;
+    height: auto;
+    min-height: 0;
+  }
+  .plan-map {
+    position: sticky;
+    top: var(--tf-nav-h);
+    height: 38vh;
+    min-height: 240px;
+    z-index: 0;
+    transition: height 0.25s var(--ease);
+  }
+  .plan-shell-map-large .plan-map { height: 70vh; }
+  .plan-map-toggle { display: inline-block; }
+  .plan-map-legend { display: none; }
+  .plan-panel {
+    position: relative;
+    z-index: 2;
+    margin-top: -14px;
+    border-right: 0;
+    border-top: 1px solid var(--tf-edge);
+    box-shadow: 0 -16px 32px rgba(0, 0, 0, 0.55);
+    overflow: visible;
+    padding-top: 1.3rem;
+  }
+  /* The sheet's grab handle. */
+  .plan-panel::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    background: var(--tf-edge);
+    border-radius: 2px;
+  }
 }

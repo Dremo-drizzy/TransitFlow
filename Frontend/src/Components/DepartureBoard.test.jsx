@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import DepartureBoard from './DepartureBoard';
 import { useDepartures } from '../hooks/useDepartures';
@@ -89,5 +89,30 @@ describe('DepartureBoard', () => {
     const flapText = container.querySelector('.db-time .flap-time').textContent.replace(/\s/g, '');
     expect(flapText).toBe('15:11');
     expect(container.querySelector('.db-planned-time').textContent).toContain('13:37');
+  });
+
+  it('shows 30 rows at a time on a busy board, with a Show more button', () => {
+    const many = Array.from({ length: 75 }, (_, i) => ({
+      tripId: `t${i}`, plannedWhen: new Date(Date.UTC(2026, 10, 2, 14, i)).toISOString(), when: null,
+      direction: `Dest ${i}`, line: { name: `L${i}`, product: 'bus' }, stop: { id: 'hbf', name: 'Berlin Hbf' },
+    }));
+    vi.mocked(useDepartures).mockReturnValue(query(many));
+    const { container } = renderBoard();
+    expect(container.querySelectorAll('.db-data-row')).toHaveLength(30);
+    fireEvent.click(screen.getByRole('button', { name: /show 30 more · 45 later/i }));
+    expect(container.querySelectorAll('.db-data-row')).toHaveLength(60);
+  });
+
+  it('groups the same data by line in the line view', () => {
+    vi.mocked(useDepartures).mockReturnValue(query(twinTrips));
+    const { container } = render(
+      <MemoryRouter>
+        <DepartureBoard stopId="hbf" stationName="Berlin Hbf" view="lines" now={new Date('2026-11-02T14:00:00Z')} />
+      </MemoryRouter>
+    );
+    // Both 123 departures run in one direction: one card, two times.
+    expect(container.querySelectorAll('.lc-card')).toHaveLength(1);
+    expect(container.querySelectorAll('.lc-next')).toHaveLength(2);
+    expect(screen.getByText('Saatwinkler Damm')).toBeInTheDocument();
   });
 });

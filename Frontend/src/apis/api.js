@@ -1,4 +1,5 @@
 import { pickStation, coordsOf } from '../utils/stations';
+import { regionOfPoint } from '../utils/regions';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -72,9 +73,13 @@ async function fetchFromApi(url, retries = 3) {
   throw lastError;
 }
 
-export const searchLocations = async (query) => {
+// With a region, results are limited to that country and ranked around
+// `near` (the city the app is showing): see Backend/source.js.
+export const searchLocations = async (query, { region, near } = {}) => {
     if (!query || query.length < 2) return [];
     const params = new URLSearchParams({ query, fuzzy: 'true', results: '10'});
+    if (region) params.set('region', region);
+    if (near) params.set('near', `${near.lat.toFixed(4)},${near.lon.toFixed(4)}`);
     const url = `${BASE_URL}/locations?${params}`;
     return await fetchFromApi(url);
 }
@@ -85,8 +90,12 @@ export const searchLocations = async (query) => {
 // utils/stations.js for why ids are not trusted across sources.
 export const resolveStation = async (place) => {
   if (!place?.name) return null;
-  const results = await searchLocations(place.name);
-  return pickStation(results, { name: place.name, coords: coordsOf(place) });
+  const coords = coordsOf(place);
+  // A place with a position is searched for in its own country, ranked
+  // around where it is; one without (an old saved commute) worldwide.
+  const region = coords ? regionOfPoint(coords.lat, coords.lon) : null;
+  const results = await searchLocations(place.name, region ? { region, near: coords } : {});
+  return pickStation(results, { name: place.name, coords });
 };
 
 // Boolean product-type filters the proxy allowlists. Omitted entirely means
@@ -119,9 +128,15 @@ export const getJourneys = async (params) => {
     to: params.to,
     results: '5'
   });
-  if (params.departure) queryParams.append('departure', params.departure);
+  // A page cursor replaces the departure time: it already encodes one.
+  if (params.earlierThan) queryParams.append('earlierThan', params.earlierThan);
+  else if (params.laterThan) queryParams.append('laterThan', params.laterThan);
+  else if (params.departure) queryParams.append('departure', params.departure);
   if (params.transfers !== undefined) queryParams.append('transfers', params.transfers);
   if (params.accessibility) queryParams.append('accessibility', 'partial');
+  for (const key of PRODUCT_FILTER_KEYS) {
+    if (params.products?.[key] === false) queryParams.append(key, 'false');
+  }
   const url = `${BASE_URL}/journeys?${queryParams}`;
   return await fetchFromApi(url);
 };
@@ -131,4 +146,28 @@ export const getTripDetails = async (tripId) => {
   const params = new URLSearchParams({ stopovers: 'true', polyline: 'true' });
   const url = `${BASE_URL}/trips/${encodeURIComponent(tripId)}?${params}`;
   return await fetchFromApi(url);
+};
+
+// Stops inside a map viewport: [minLat, minLon, maxLat, maxLon].
+export const getNearbyStops = async ([minLat, minLon, maxLat, maxLon]) => {
+  const bbox = [minLat, minLon, maxLat, maxLon].map((n) => n.toFixed(3)).join(',');
+  const url = `${BASE_URL}/stops/nearby?${new URLSearchParams({ bbox })}`;
+  return await fetchFromApi(url);
+};
+
+// Everywhere reachable from a point within `maxDuration` minutes. One try
+// only: this endpoint is rate-limited hard on purpose (see Backend/routes.js),
+// so retrying a 429 would only spend more of the same budget.
+export const getReachable = async ({ latitude, longitude, maxDuration = 30, when, products, arriveBy }) => {
+  const params = new URLSearchParams({
+    latitude: latitude.toFixed(5),
+    longitude: longitude.toFixed(5),
+    maxDuration: String(maxDuration),
+  });
+  if (when) params.append('when', when);
+  if (arriveBy) params.append('arriveBy', 'true');
+  for (const key of PRODUCT_FILTER_KEYS) {
+    if (products?.[key] === false) params.append(key, 'false');
+  }
+  return await fetchFromApi(`${BASE_URL}/reachable?${params}`, 1);
 };
