@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { searchLocations, getDepartures } from './api';
+import { searchLocations, getDepartures, getJourneys, reversePlace } from './api';
 
 function jsonResponse(body, status = 200) {
   return {
@@ -188,5 +188,35 @@ describe('getDepartures', () => {
     expect(url.searchParams.get('tram')).toBe('false');
     // true isn't a real API value — only explicit `false` should ever be sent.
     expect(url.searchParams.has('nationalExpress')).toBe(false);
+  });
+});
+
+describe('places and addresses', () => {
+  beforeEach(() => {
+    globalThis.fetch = vi.fn().mockResolvedValue(jsonResponse({ journeys: [] }));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const lastUrl = () => new URL(globalThis.fetch.mock.calls.at(-1)[0], 'http://x');
+
+  it('asks for stops only when told to', async () => {
+    await searchLocations('Mumford', { region: 'ca' });
+    expect(lastUrl().searchParams.has('kind')).toBe(false);
+    await searchLocations('Mumford', { region: 'ca', stopsOnly: true });
+    expect(lastUrl().searchParams.get('kind')).toBe('stop');
+  });
+
+  it('sends a place name with a "lat,lon" end, never with a stop id', async () => {
+    await getJourneys({ from: '44.64866,-63.62055', fromName: 'Halifax Shopping Centre', to: 'stop-1', toName: 'Mumford' });
+    const url = lastUrl();
+    expect(url.searchParams.get('fromName')).toBe('Halifax Shopping Centre');
+    expect(url.searchParams.has('toName')).toBe(false);
+  });
+
+  it('looks up a point on the map by its position', async () => {
+    globalThis.fetch.mockResolvedValueOnce(jsonResponse({ name: '1333 South Park Street' }));
+    await expect(reversePlace({ lat: 44.640923, lon: -63.578501 })).resolves.toEqual({ name: '1333 South Park Street' });
+    expect(lastUrl().pathname).toMatch(/\/places\/reverse$/);
+    expect(lastUrl().searchParams.get('at')).toBe('44.64092,-63.57850');
   });
 });

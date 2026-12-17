@@ -12,3 +12,49 @@
   color: var(--tf-void) !important;
   border-color: var(--tf-amber) !important;
 }
+
+.station-autocomplete .suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.station-autocomplete .suggestion-icon {
+  flex: none;
+  display: inline-flex;
+  margin-top: 0.15rem;
+  color: var(--tf-muted);
+}
+
+.station-autocomplete .suggestion-here .suggestion-icon {
+  color: var(--tf-amber);
+}
+
+.station-autocomplete .suggestion-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.station-autocomplete .suggestion-name {
+  overflow-wrap: anywhere;
+}
+
+.station-autocomplete .suggestion-meta {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+.station-autocomplete .list-group-item.active .suggestion-icon {
+  color: inherit;
+}
+
+.station-autocomplete .autocomplete-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}

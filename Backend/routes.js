@@ -97,18 +97,21 @@ function required(name, value) {
 export const ROUTES = [
   {
     path: '/api/locations',
-    query: ['query', 'results', 'region', 'near'],
+    query: ['query', 'results', 'region', 'near', 'kind'],
     defaults: {},
     ttlMs: 10 * MINUTE,
     run: ({ params }) => {
       const query = required('query', params.query);
       if (query.length < 2) throw new BadRequest('"query" must be at least 2 characters');
       if (params.region && !isRegion(params.region)) throw new BadRequest('"region" must be ca or de');
+      if (params.kind !== undefined && params.kind !== 'stop') throw new BadRequest('"kind" must be stop');
       return source.locations({
         query,
         results: int('results', params.results, { min: 1, max: 20, fallback: 10 }),
         region: params.region || undefined,
         near: params.near ? latLon('near', params.near) : undefined,
+        // Without it, places and addresses come back too (regional search only).
+        stopsOnly: params.kind === 'stop' || undefined,
       });
     },
   },
@@ -130,7 +133,7 @@ export const ROUTES = [
   },
   {
     path: '/api/journeys',
-    query: ['from', 'to', 'departure', 'results', 'transfers', 'accessibility', 'earlierThan', 'laterThan', ...PRODUCT_FLAGS],
+    query: ['from', 'to', 'fromName', 'toName', 'departure', 'results', 'transfers', 'accessibility', 'earlierThan', 'laterThan', ...PRODUCT_FLAGS],
     defaults: { results: 6 },
     ttlMs: 30_000,
     run: ({ params }) => {
@@ -144,6 +147,10 @@ export const ROUTES = [
       return source.journeys({
         from: required('from', params.from),
         to: required('to', params.to),
+        // A "lat,lon" from or to is a place or address; its name labels the
+        // walk to and from it.
+        fromName: params.fromName || undefined,
+        toName: params.toName || undefined,
         departure: isoDate('departure', params.departure),
         results: int('results', params.results, { min: 1, max: 10, fallback: 6 }),
         transfers: int('transfers', params.transfers, { min: 0, max: 10, fallback: undefined }),
@@ -152,6 +159,18 @@ export const ROUTES = [
         laterThan: params.laterThan || undefined,
         query: params,
       });
+    },
+  },
+  {
+    path: '/api/places/reverse',
+    query: ['at'],
+    defaults: {},
+    // Addresses don't move. The point is rounded to about 10 m, so taps
+    // close together share one lookup.
+    ttlMs: 24 * 60 * MINUTE,
+    run: ({ params }) => {
+      const { latitude, longitude } = latLon('at', required('at', params.at));
+      return source.reverse({ latitude: Number(latitude.toFixed(4)), longitude: Number(longitude.toFixed(4)) });
     },
   },
   {

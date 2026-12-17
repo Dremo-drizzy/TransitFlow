@@ -39,7 +39,8 @@ export default function SearchForm({
         <div className="search-panel-fields">
           <StationAutocomplete
             label="From"
-            placeholder="Origin station"
+            placeholder="Stop, place or address"
+            myLocation
             value={fromQuery}
             onChange={setFromQuery}
             selected={selectedFrom}
@@ -47,7 +48,7 @@ export default function SearchForm({
           />
           <StationAutocomplete
             label="To"
-            placeholder="Destination station"
+            placeholder="Stop, place or address"
             value={toQuery}
             onChange={setToQuery}
             selected={selectedTo}

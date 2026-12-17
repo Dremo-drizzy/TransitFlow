@@ -28,6 +28,23 @@ describe('PlanJourney', () => {
     expect(lastParams()).toMatchObject({ from: 'A', to: 'B' });
   });
 
+  it('searches from a place in the link, with its name', () => {
+    renderPlan('/plan?from=44.64866,-63.62055&fromName=Halifax%20Shopping%20Centre&to=B&toName=Mumford');
+    expect(lastParams()).toMatchObject({ from: '44.64866,-63.62055', fromName: 'Halifax Shopping Centre', to: 'B' });
+  });
+
+  it('says to walk when two places are close and there is no transit trip', () => {
+    vi.mocked(useJourneys).mockReturnValue({ data: { journeys: [] }, isLoading: false, error: null });
+    renderPlan('/plan?from=44.64866,-63.62055&fromName=Mall&to=44.64832,-63.62125&toName=Terminal');
+    expect(screen.getByText(/close together: about 2 min on foot/i)).toBeInTheDocument();
+  });
+
+  it('asks for a pick from the list when nothing was picked', () => {
+    renderPlan('/plan');
+    fireEvent.click(screen.getByRole('button', { name: /search journeys/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/stop, place or address/i);
+  });
+
   it('does not search on its own when the page opens empty', () => {
     renderPlan('/plan');
     expect(lastParams()).toEqual({});

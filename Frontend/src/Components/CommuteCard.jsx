@@ -1,6 +1,7 @@
 import { Card, Button } from 'react-bootstrap';
 import { format, isValid } from 'date-fns';
 import { motion } from 'framer-motion';
+import { isCoordId } from '../utils/places';
 import '../css/CommuteCard.css';
 
 export default function CommuteCard({ commute, onDelete, onPlan, onDepartures }) {
@@ -71,7 +72,7 @@ export default function CommuteCard({ commute, onDelete, onPlan, onDepartures })
               Plan Journey
             </Button>
             <Button variant="outline-primary" size="sm" onClick={() => onDepartures(commute)} disabled={!usable}>
-              View Departures
+              {isCoordId(commute.from?.id) ? 'Stops nearby' : 'View Departures'}
             </Button>
           </div>
         </Card.Body>

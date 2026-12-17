@@ -10,11 +10,11 @@ const NEAR_LAT = 0.014;
 const NEAR_LON = 0.02;
 
 /**
- * A starting point: a station from the search, or the stop nearest the
- * person. Either way the caller gets { id, name, lat, lon } — an id for the
- * planner, a position for the travel-time lookups.
+ * A starting point: a stop, place or address from the search, or the stop
+ * nearest the person. Either way the caller gets { id, name, lat, lon } — an
+ * id for the planner, a position for the travel-time lookups.
  */
-export default function PlacePicker({ label, placeholder = 'Search a station', value, onChange, idPrefix }) {
+export default function PlacePicker({ label, placeholder = 'Stop, place or address', value, onChange, idPrefix }) {
   const [query, setQuery] = useState(value?.name ?? '');
   const [picked, setPicked] = useState(null);
   const [locating, setLocating] = useState(false);

@@ -25,14 +25,17 @@ export default function QuickSearch() {
     // pick from the dropdown sets selectedFrom/selectedTo. Silently doing
     // nothing here looked like the button was broken.
     if (!selectedFrom || !selectedTo) {
-      setError('Pick a station from the dropdown for both From and To.');
+      setError('Pick a stop, place or address from the list for both From and To.');
       return;
     }
     setError('');
     navigate(
-      `/plan?from=${selectedFrom.id}&to=${selectedTo.id}` +
-      `&fromName=${encodeURIComponent(selectedFrom.name)}` +
-      `&toName=${encodeURIComponent(selectedTo.name)}`
+      `/plan?${new URLSearchParams({
+        from: selectedFrom.id,
+        to: selectedTo.id,
+        fromName: selectedFrom.name,
+        toName: selectedTo.name,
+      })}`
     );
   };
 
@@ -47,7 +50,8 @@ export default function QuickSearch() {
           <Col xs={12} md={5}>
             <StationAutocomplete
               label="From"
-              placeholder="Origin station"
+              placeholder="Stop, place or address"
+              myLocation
               value={fromQuery}
               onChange={setFromQuery}
               selected={selectedFrom}
@@ -62,7 +66,7 @@ export default function QuickSearch() {
           <Col xs={12} md={5}>
             <StationAutocomplete
               label="To"
-              placeholder="Destination station"
+              placeholder="Stop, place or address"
               value={toQuery}
               onChange={setToQuery}
               selected={selectedTo}

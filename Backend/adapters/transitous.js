@@ -56,27 +56,113 @@ const COUNTRY_OF_REGION = { ca: 'CA', de: 'DE' };
 export const isRegion = (r) => Object.hasOwn(COUNTRY_OF_REGION, r);
 
 /**
- * The station search, for a region. MOTIS geocode answers worldwide (a
- * search for "Water St Terminal" from Halifax also lists a stop in Illinois),
- * so stops are kept only when they're in the region's country. Results are
- * shaped like motis-fptf-client's stations, so the rest of the app can't
- * tell the two paths apart — plus the stop's timezone, when MOTIS knows it.
+ * Search for a region: stops, places (landmarks, shops, campuses) and street
+ * addresses, kept only when they're in the region's country — MOTIS geocode
+ * answers worldwide. Stops are shaped like motis-fptf-client's stations, so
+ * departure boards and the planner read them unchanged. Places and addresses
+ * are `type: 'location'`, with a "lat,lon" id the planner can route from.
+ * `stopsOnly` limits the result to stops, for callers that need a station.
  */
-export function normalizeGeocode(raw, { region, limit = 10 } = {}) {
+export function normalizeGeocode(raw, { region, limit = 10, stopsOnly = false } = {}) {
   if (!Array.isArray(raw)) return [];
   const country = COUNTRY_OF_REGION[region];
-  return raw
-    .filter((p) => p?.type === 'STOP' && p.id && typeof p.lat === 'number' && typeof p.lon === 'number')
-    .filter((p) => !country || p.country === country)
-    .slice(0, limit)
-    .map((p) => ({
-      type: 'station',
-      id: p.id,
-      name: cleanStopName(p.name),
-      location: { type: 'location', id: p.id, latitude: roundCoord(p.lat), longitude: roundCoord(p.lon) },
-      products: modesToProducts(p.modes),
-      ...(p.tz ? { tz: p.tz } : {}),
-    }));
+  const kept = [];
+  for (const p of raw) {
+    if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number' || typeof p.name !== 'string') continue;
+    if (country && p.country !== country) continue;
+    const kind = GEOCODE_KINDS[p.type];
+    if (!kind || (kind === 'stop' && !p.id) || (stopsOnly && kind !== 'stop')) continue;
+    const key = matchKey(p.name);
+    if (kept.some((k) => k.key === key && distanceM(k.p, p) < DUPLICATE_WITHIN_M)) continue;
+    // Two places on one exact point (a mall and its food court) would share
+    // a "lat,lon" id; the first, better-ranked one stands for both.
+    if (kind !== 'stop' && kept.some((k) => k.kind !== 'stop' && coordId(roundCoord(k.p.lat), roundCoord(k.p.lon)) === coordId(roundCoord(p.lat), roundCoord(p.lon)))) continue;
+    kept.push({ key, p, kind });
+    if (kept.length >= limit) break;
+  }
+  return kept.map(({ p, kind }) => {
+    const area = areaLabel(p);
+    const latitude = roundCoord(p.lat);
+    const longitude = roundCoord(p.lon);
+    if (kind === 'stop') {
+      return {
+        type: 'station',
+        id: p.id,
+        name: cleanStopName(p.name),
+        location: { type: 'location', id: p.id, latitude, longitude },
+        products: modesToProducts(p.modes),
+        ...(area ? { area } : {}),
+        ...(p.tz ? { tz: p.tz } : {}),
+      };
+    }
+    const id = coordId(latitude, longitude);
+    return {
+      type: 'location',
+      kind,
+      id,
+      name: p.name,
+      latitude,
+      longitude,
+      location: { type: 'location', id, latitude, longitude },
+      ...(area ? { area } : {}),
+    };
+  });
+}
+
+const GEOCODE_KINDS = { STOP: 'stop', PLACE: 'place', ADDRESS: 'address' };
+
+// The same building or stop often comes back several times (an address per
+// entrance, a stop and the OSM node drawn for it), so a result whose name
+// matches an earlier one close by is dropped.
+const DUPLICATE_WITHIN_M = 300;
+const matchKey = (name) => name.toLowerCase().replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+
+function distanceM(a, b) {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  const y = (b.lat - a.lat) * rad;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+
+// "West End, Halifax": the neighbourhood (admin level 9 or 10) and the city
+// MOTIS marks as the default area. Repeats of the result's own name, and of
+// each other, are skipped.
+function areaLabel(p) {
+  const areas = Array.isArray(p.areas) ? p.areas : [];
+  const city = areas.find((a) => a.default)?.name;
+  const hood = areas.find((a) => (a.adminLevel === 9 || a.adminLevel === 10) && a.name !== p.name && a.name !== city)?.name;
+  return [hood, city].filter(Boolean).join(', ') || undefined;
+}
+
+/**
+ * A name for a point someone tapped on the map: the nearest street address
+ * if there is one (a nearby café is a less useful label for a trip's start),
+ * else the nearest place. Null when MOTIS knows nothing there.
+ */
+export function normalizeReverse(raw) {
+  if (!Array.isArray(raw)) return { name: null };
+  const usable = raw.filter((p) => p && typeof p.name === 'string' && p.name);
+  const best = usable.find((p) => p.type === 'ADDRESS') ?? usable.find((p) => p.type === 'PLACE');
+  if (!best) return { name: null };
+  const area = areaLabel(best);
+  return { name: best.name, ...(area ? { area } : {}) };
+}
+
+/* ----------------------------- coordinates ----------------------------- */
+
+// A place or address travels through URLs and the journeys route as
+// "lat,lon", five decimals (about a metre).
+export const coordId = (latitude, longitude) => `${latitude.toFixed(5)},${longitude.toFixed(5)}`;
+
+const COORD_RE = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/;
+
+export function parseCoordId(value) {
+  const m = typeof value === 'string' ? COORD_RE.exec(value) : null;
+  if (!m) return null;
+  const latitude = Number(m[1]);
+  const longitude = Number(m[2]);
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return { latitude, longitude };
 }
 
 /* ------------------------------ departures ----------------------------- */
@@ -145,12 +231,26 @@ function normalizeLeg(rawLeg) {
   };
 }
 
-export function normalizeJourneys(body) {
+// A journey from or to a place or address starts and ends at a bare
+// coordinate the client names "START" and "END". It gets the name the person
+// picked, and the nested `location` every other stop carries.
+function nameEndpoint(point, name) {
+  if (point?.type !== 'location' || typeof point.latitude !== 'number') return point;
+  const location = { type: 'location', latitude: point.latitude, longitude: point.longitude };
+  return { ...point, name: name || point.name, location };
+}
+
+export function normalizeJourneys(body, { fromName, toName } = {}) {
   const journeys = (body?.journeys ?? []).map((journey) => {
-    const legs = journey.legs ?? [];
+    const raw = journey.legs ?? [];
     // Duration first: it needs the original live-or-planned times, before
     // the unpredicted ones are nulled out below.
-    const duration = journeyDurationSeconds(legs);
+    const duration = journeyDurationSeconds(raw);
+    const legs = raw.map((leg, i) => ({
+      ...leg,
+      origin: i === 0 ? nameEndpoint(leg.origin, fromName) : leg.origin,
+      destination: i === raw.length - 1 ? nameEndpoint(leg.destination, toName) : leg.destination,
+    }));
     return { ...journey, duration, legs: legs.map(normalizeLeg) };
   });
   return { ...body, journeys };

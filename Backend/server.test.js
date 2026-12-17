@@ -10,6 +10,7 @@ vi.mock('./source.js', () => ({
     locations: vi.fn(),
     departures: vi.fn(),
     journeys: vi.fn(),
+    reverse: vi.fn(),
     trip: vi.fn(),
     nearbyStops: vi.fn(),
     reachable: vi.fn(),
@@ -230,6 +231,35 @@ describe('server', () => {
         statuses.push(res.status);
       }
       expect(statuses).toContain(429);
+    });
+  });
+
+  describe('places and addresses', () => {
+    it('passes kind=stop through as stopsOnly and rejects other kinds', async () => {
+      source.locations.mockResolvedValueOnce([]);
+      await request(app).get('/api/locations').query({ query: 'test-kind-stop', region: 'ca', kind: 'stop' });
+      expect(source.locations).toHaveBeenCalledWith(expect.objectContaining({ stopsOnly: true }));
+      const bad = await request(app).get('/api/locations').query({ query: 'test-kind-bad', kind: 'park' });
+      expect(bad.status).toBe(400);
+    });
+
+    it('rounds a reverse lookup point and requires it', async () => {
+      source.reverse.mockResolvedValueOnce({ name: '1333 South Park Street' });
+      const res = await request(app).get('/api/places/reverse').query({ at: '44.640923,-63.578501' });
+      expect(res.status).toBe(200);
+      expect(source.reverse).toHaveBeenCalledWith({ latitude: 44.6409, longitude: -63.5785 });
+      expect((await request(app).get('/api/places/reverse')).status).toBe(400);
+      expect((await request(app).get('/api/places/reverse').query({ at: 'abc' })).status).toBe(400);
+    });
+
+    it('hands journey place names to the source', async () => {
+      source.journeys.mockResolvedValueOnce({ journeys: [] });
+      await request(app)
+        .get('/api/journeys')
+        .query({ from: '44.64866,-63.62055', fromName: 'Halifax Shopping Centre', to: 'b-place-test', toName: 'Somewhere' });
+      expect(source.journeys).toHaveBeenCalledWith(
+        expect.objectContaining({ from: '44.64866,-63.62055', fromName: 'Halifax Shopping Centre', toName: 'Somewhere' })
+      );
     });
   });
 

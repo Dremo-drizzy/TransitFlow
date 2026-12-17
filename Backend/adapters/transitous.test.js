@@ -9,6 +9,9 @@ import {
   normalizeNearbyStops,
   normalizeReachable,
   normalizeGeocode,
+  normalizeReverse,
+  parseCoordId,
+  coordId,
   cleanStopName,
   cleanPlaceNames,
   excludedProducts,
@@ -424,8 +427,95 @@ describe('normalizeGeocode', () => {
     expect(normalizeGeocode(geocode, { region: 'de' })).toEqual([]);
   });
 
-  it('ignores anything that isn\'t a stop', () => {
-    expect(normalizeGeocode([{ type: 'PLACE', id: 'x', name: 'Park', lat: 1, lon: 1, country: 'CA' }], { region: 'ca' })).toEqual([]);
+  it('leaves places and addresses out when only stops are asked for', () => {
+    expect(normalizeGeocode([{ type: 'PLACE', id: 'x', name: 'Park', lat: 1, lon: 1, country: 'CA' }], { region: 'ca', stopsOnly: true })).toEqual([]);
+  });
+});
+
+// Captured live from Transitous on 2026-12-17: geocode searches for
+// "Halifax Shopping Centre", "1333 South Park Street" (both near downtown
+// Halifax) and "Brandenburger Tor" (near Berlin Hbf), and a journey between
+// two coordinates in Halifax.
+const places = fixture('transitous-geocode-places.json');
+const fromPlace = fixture('transitous-journeys-from-place-halifax.json');
+// And the reverse geocode of a point on South Park Street, Halifax.
+const reverse = fixture('transitous-reverse-geocode-halifax.json');
+
+describe('normalizeGeocode with places and addresses', () => {
+  it('returns a place with a coordinate id and its neighbourhood and city', () => {
+    const [mall] = normalizeGeocode(places['halifax-shopping-centre'], { region: 'ca' });
+    expect(mall).toMatchObject({
+      type: 'location',
+      kind: 'place',
+      name: 'Halifax Shopping Centre',
+      area: 'West End, Halifax',
+      id: coordId(mall.latitude, mall.longitude),
+    });
+    expect(mall.location).toMatchObject({ latitude: mall.latitude, longitude: mall.longitude });
+  });
+
+  it('collapses an address listed once per entrance, and drops other countries', () => {
+    const out = normalizeGeocode(places['south-park-street'], { region: 'ca' });
+    expect(out.filter((p) => p.name === '1333 South Park Street')).toHaveLength(1);
+    expect(out[0]).toMatchObject({ kind: 'address', area: 'Downtown Halifax, Halifax' });
+    expect(out.some((p) => p.name.includes('Park Hill'))).toBe(false);
+  });
+
+  it('keeps a stop and a landmark of the same name, but not the stop\'s map node', () => {
+    const out = normalizeGeocode(places['brandenburger-tor'], { region: 'de' });
+    expect(out[0]).toMatchObject({ type: 'station', name: 'S+U Brandenburger Tor (Berlin)', area: 'Mitte, Berlin' });
+    expect(out.filter((p) => p.kind === 'place' && p.name === 'Brandenburger Tor' && p.area === 'Mitte, Berlin')).toHaveLength(1);
+    expect(out.some((p) => p.kind === 'place' && p.name === 'S+U Brandenburger Tor')).toBe(false);
+  });
+
+  it('keeps one place when two sit on the exact same point', () => {
+    const at = { lat: 44.6425079, lon: -63.5779747, country: 'CA', type: 'PLACE' };
+    const out = normalizeGeocode([{ ...at, name: 'Spring Garden Place' }, { ...at, name: 'Food Court of Spring Garden Place' }], { region: 'ca' });
+    expect(out.map((p) => p.name)).toEqual(['Spring Garden Place']);
+  });
+
+  it('respects the limit after duplicates are removed', () => {
+    expect(normalizeGeocode(places['halifax-shopping-centre'], { region: 'ca', limit: 3 })).toHaveLength(3);
+  });
+});
+
+describe('normalizeReverse', () => {
+  it('names a point after the nearest address, not the café beside it', () => {
+    expect(normalizeReverse(reverse)).toEqual({ name: '1333 South Park Street', area: 'Downtown Halifax, Halifax' });
+  });
+  it('falls back to a place, and to null', () => {
+    expect(normalizeReverse([{ type: 'PLACE', name: 'Park', areas: [] }])).toEqual({ name: 'Park' });
+    expect(normalizeReverse([])).toEqual({ name: null });
+    expect(normalizeReverse(null)).toEqual({ name: null });
+  });
+});
+
+describe('parseCoordId', () => {
+  it('reads "lat,lon" and rejects stop ids and out-of-range values', () => {
+    expect(parseCoordId('44.64866,-63.62055')).toEqual({ latitude: 44.64866, longitude: -63.62055 });
+    expect(parseCoordId(coordId(52.5, 13.4))).toEqual({ latitude: 52.5, longitude: 13.4 });
+    expect(parseCoordId('ca-Halifax-Transit_10000')).toBeNull();
+    expect(parseCoordId('de-VBB_de:11000:900100025')).toBeNull();
+    expect(parseCoordId('95,10')).toBeNull();
+    expect(parseCoordId(undefined)).toBeNull();
+  });
+});
+
+describe('normalizeJourneys from a place', () => {
+  it('names the first and last walk after the chosen places and gives them a location', () => {
+    const { journeys } = normalizeJourneys(fromPlace, { fromName: 'Halifax Shopping Centre', toName: 'Public Gardens' });
+    const legs = journeys[0].legs;
+    expect(legs[0].walking).toBe(true);
+    expect(legs[0].origin).toMatchObject({ name: 'Halifax Shopping Centre', location: { latitude: 44.6489, longitude: -63.6188 } });
+    expect(legs[0].destination.name).toBe('Mumford Terminal');
+    expect(legs.at(-1).destination).toMatchObject({ name: 'Public Gardens', location: { latitude: 44.6427 } });
+    expect(journeys[0].duration).toBeGreaterThan(0);
+  });
+
+  it('leaves the client\'s names when none are given, and stop endpoints untouched', () => {
+    const { journeys } = normalizeJourneys(fromPlace);
+    expect(journeys[0].legs[0].origin.name).toBe('START');
+    expect(journeys[0].legs[1].origin.name).toBe('Mumford Terminal');
   });
 });
 

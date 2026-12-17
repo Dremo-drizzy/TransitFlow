@@ -23,6 +23,8 @@ import {
   normalizeNearbyStops,
   normalizeReachable,
   normalizeGeocode,
+  normalizeReverse,
+  parseCoordId,
   cleanPlaceNames,
   excludedProducts,
   productsFilter,
@@ -122,21 +124,28 @@ const toDate = (value) => (value ? new Date(value) : undefined);
 // The client merges options with Object.assign, which copies keys whose value
 // is undefined — silently overwriting its own defaults (e.g. accessibility:
 // 'none'). Only pass what was actually given.
+// A stop id goes to the client as it is; a "lat,lon" place or address goes
+// as a location the client routes from, walking to the nearest stops.
+function endpoint(value, name) {
+  const point = parseCoordId(value);
+  return point ? { type: 'location', address: name || value, ...point } : value;
+}
+
 const defined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
 export const source = {
-  locations: ({ query, results, region, near }) =>
+  locations: ({ query, results, region, near, stopsOnly }) =>
     region
       ? // Ranked around the city the app is showing, and limited to its
         // country — see normalizeGeocode.
         call(() =>
           motisGet('/api/v1/geocode', {
             text: query,
-            type: 'STOP',
+            type: stopsOnly ? 'STOP' : undefined,
             place: near ? `${near.latitude},${near.longitude}` : undefined,
             placeBias: near ? 5 : undefined,
           })
-        ).then((raw) => normalizeGeocode(raw, { region, limit: results }))
+        ).then((raw) => normalizeGeocode(raw, { region, limit: results, stopsOnly }))
       : // Ask for extra: points of interest and places abroad are dropped
         // below, and the caller still wants `results` stations.
         call((c) => c.locations(query, { results: Math.min(results * 3, 30) })).then((list) =>
@@ -148,11 +157,11 @@ export const source = {
       cleanPlaceNames(normalizeDepartures(body, { exclude: excludedProducts(query) }))
     ),
 
-  journeys: ({ from, to, departure, results, transfers, accessibility, earlierThan, laterThan, query }) =>
+  journeys: ({ from, to, fromName, toName, departure, results, transfers, accessibility, earlierThan, laterThan, query }) =>
     call((c) =>
       c.journeys(
-        from,
-        to,
+        endpoint(from, fromName),
+        endpoint(to, toName),
         defined({
           results,
           // A page cursor and a departure time are mutually exclusive.
@@ -167,7 +176,10 @@ export const source = {
           polylines: true,
         })
       )
-    ).then((body) => cleanPlaceNames(normalizeJourneys(body))),
+    ).then((body) => cleanPlaceNames(normalizeJourneys(body, { fromName, toName }))),
+
+  reverse: ({ latitude, longitude }) =>
+    call(() => motisGet('/api/v1/reverse-geocode', { place: `${latitude},${longitude}` })).then(normalizeReverse),
 
   nearbyStops: (bbox) => call(() => fetchMapStops(bbox)).then(normalizeNearbyStops),
 
