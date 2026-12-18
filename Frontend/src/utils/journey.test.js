@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { timelineSegments, legPath, transferPoints, mergeJourneys, journeyKey, firstRideLeg } from './journey';
+import { timelineSegments, legPath, transferPoints, mergeJourneys, journeyKey, firstRideLeg, walkToFirstStop } from './journey';
 
 const t = (min) => new Date(Date.UTC(2026, 11, 2, 10, min)).toISOString();
 const place = (name, lat, lon) => ({ name, location: { latitude: lat, longitude: lon } });
@@ -74,5 +74,26 @@ describe('mergeJourneys', () => {
   it('keys a journey without a refresh token by its legs', () => {
     const { refreshToken: _omit, ...noToken } = journey;
     expect(journeyKey(noToken)).toContain('s7@');
+  });
+});
+
+describe('walkToFirstStop', () => {
+  const walk = (from, to, name) => ({ walking: true, departure: from, arrival: to, destination: { name } });
+  const ride = { walking: false, line: { name: '9A' } };
+
+  it('describes the walk before the first ride', () => {
+    const journey = { legs: [walk('2026-12-17T20:00:00Z', '2026-12-17T20:03:20Z', 'Mumford Terminal'), ride] };
+    expect(walkToFirstStop(journey)).toEqual({ minutes: 4, stop: 'Mumford Terminal' });
+  });
+
+  it('is null when the journey starts by boarding, or is only a walk', () => {
+    expect(walkToFirstStop({ legs: [ride] })).toBeNull();
+    expect(walkToFirstStop({ legs: [walk('2026-12-17T20:00:00Z', '2026-12-17T20:10:00Z', 'End')] })).toBeNull();
+    expect(walkToFirstStop(null)).toBeNull();
+  });
+
+  it('counts a very short walk as a minute', () => {
+    const journey = { legs: [walk('2026-12-17T20:00:00Z', '2026-12-17T20:00:20Z', 'Stop'), ride] };
+    expect(walkToFirstStop(journey).minutes).toBe(1);
   });
 });

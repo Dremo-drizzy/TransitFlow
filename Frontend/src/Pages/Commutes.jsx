@@ -7,6 +7,7 @@ import { stripStatus } from '../utils/stations';
 import { useCommuteMigration } from '../hooks/useCommuteMigration';
 import CommuteCard from '../Components/CommuteCard';
 import AddCommuteModal from '../Components/AddCommuteModal';
+import { parseCoordId } from '../utils/places';
 import '../css/Commutes.css';
 
 // A commute saved by an older version of the app (or edited by hand in
@@ -52,13 +53,24 @@ export default function Commutes() {
 
   const handlePlan = (commute) => {
     navigate(
-      `/plan?from=${commute.from.id}&fromName=${encodeURIComponent(commute.from.name)}` +
-      `&to=${commute.to.id}&toName=${encodeURIComponent(commute.to.name)}`
+      `/plan?${new URLSearchParams({
+        from: commute.from.id,
+        fromName: commute.from.name,
+        to: commute.to.id,
+        toName: commute.to.name,
+      })}`
     );
   };
 
+  // A board belongs to a stop. A commute that starts at a place or address
+  // opens the stops around it instead.
   const handleDepartures = (commute) => {
-    navigate(`/departures/${commute.from.id}?name=${encodeURIComponent(commute.from.name)}`);
+    const point = parseCoordId(commute.from.id);
+    if (point) {
+      navigate(`/explore?${new URLSearchParams({ lat: point.lat, lon: point.lon, z: 16 })}`);
+      return;
+    }
+    navigate(`/departures/${encodeURIComponent(commute.from.id)}?name=${encodeURIComponent(commute.from.name)}`);
   };
 
   return (

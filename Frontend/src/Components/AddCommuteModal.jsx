@@ -19,7 +19,7 @@ export default function AddCommuteModal({ show, onHide, onSave }) {
     // pick from the dropdown sets selectedFrom/selectedTo. Without this,
     // pressing Save on typed-but-unselected text did nothing at all.
     if (!selectedFrom || !selectedTo) {
-      setError('Pick a station from the dropdown for both From and To.');
+      setError('Pick a stop, place or address from the list for both From and To.');
       return;
     }
     setError('');
@@ -47,7 +47,7 @@ export default function AddCommuteModal({ show, onHide, onSave }) {
         <Form.Group className="mb-3">
           <StationAutocomplete
             label="From"
-            placeholder="Origin station"
+            placeholder="Stop, place or address"
             value={fromQuery}
             onChange={setFromQuery}
             selected={selectedFrom}
@@ -58,7 +58,7 @@ export default function AddCommuteModal({ show, onHide, onSave }) {
         <Form.Group>
           <StationAutocomplete
             label="To"
-            placeholder="Destination station"
+            placeholder="Stop, place or address"
             value={toQuery}
             onChange={setToQuery}
             selected={selectedTo}

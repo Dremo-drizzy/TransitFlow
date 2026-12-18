@@ -267,3 +267,11 @@
   color: var(--tf-muted);
 }
 .itin-leg-cancelled .itin-stop-name { text-decoration: line-through; color: var(--tf-muted); }
+
+.jr-summary > .jr-walk {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}

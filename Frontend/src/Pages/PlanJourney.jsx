@@ -7,6 +7,7 @@ import { getJourneys } from '../apis/api';
 import { productFilterParams } from '../utils/transportUtils';
 import { mergeJourneys, journeyKey } from '../utils/journey';
 import { toggleInSet } from '../utils/sets';
+import { parseCoordId, placeAt, shortWalk } from '../utils/places';
 import SearchForm from '../Components/Searchform';
 import ModeFilterChips from '../Components/ui/ModeFilterChips';
 import JourneyResult from '../Components/planner/JourneyResult';
@@ -17,11 +18,18 @@ const JourneyMap = lazy(() => import('../Components/planner/JourneyMap'));
 
 // searchParams.get() already URL-decodes — a second decodeURIComponent() is
 // a double decode that throws URIError on a stray '%' in a station name.
+// A "lat,lon" id is a place or address; it gets its position back so the
+// map can pin it before any search.
 function stationFromParams(searchParams, idKey, nameKey) {
   const id = searchParams.get(idKey);
   if (!id) return null;
-  return { id, name: searchParams.get(nameKey) || '' };
+  const name = searchParams.get(nameKey) || '';
+  const point = parseCoordId(id);
+  return point ? placeAt(point, name || 'Point on the map') : { id, name };
 }
+
+// What a search sends for one end: the id, and for a place its name.
+const endOf = (place) => ({ id: place.id, name: place.name });
 
 const NO_PAGES = { before: [], after: [], earlierRef: null, laterRef: null };
 
@@ -50,7 +58,9 @@ export default function PlanJourney() {
   // still searches straight away. Mode chips and the accessibility switch
   // apply on the next Search, for the same reason.
   const [submitted, setSubmitted] = useState(() =>
-    selectedFrom && selectedTo ? { from: selectedFrom.id, to: selectedTo.id, departure } : {}
+    selectedFrom && selectedTo
+      ? { from: selectedFrom.id, fromName: selectedFrom.name, to: selectedTo.id, toName: selectedTo.name, departure }
+      : {}
   );
 
   const { data, isLoading, error } = useJourneys(submitted, searchTriggered);
@@ -85,14 +95,18 @@ export default function PlanJourney() {
     // dropdown — only a pick sets selectedFrom/selectedTo.id. Without this,
     // pressing Search on typed-but-unselected text did nothing at all.
     if (!selectedFrom?.id || !selectedTo?.id) {
-      setValidationError('Pick a station from the dropdown for both From and To.');
+      setValidationError('Pick a stop, place or address from the list for both From and To, or click the map.');
       return;
     }
     setValidationError('');
     const products = productFilterParams(activeModes);
+    const from = endOf(selectedFrom);
+    const to = endOf(selectedTo);
     setSubmitted({
-      from: selectedFrom.id,
-      to: selectedTo.id,
+      from: from.id,
+      fromName: from.name,
+      to: to.id,
+      toName: to.name,
       departure,
       ...(Object.keys(products).length ? { products } : {}),
       ...(accessible ? { accessibility: true } : {}),
@@ -109,6 +123,18 @@ export default function PlanJourney() {
     setFromQuery(toQuery);
     setToQuery(fromQuery);
   };
+
+  // A point picked on the map fills From or To, as if it had been searched.
+  const pickOnMap = useCallback((end, place) => {
+    setValidationError('');
+    if (end === 'from') {
+      setSelectedFrom(place);
+      setFromQuery(place.name);
+    } else {
+      setSelectedTo(place);
+      setToQuery(place.name);
+    }
+  }, []);
 
   const loadPage = async (where) => {
     const ref =
@@ -145,6 +171,9 @@ export default function PlanJourney() {
   const onToggleExpand = useCallback((i) => setExpanded((prev) => toggleInSet(prev, i)), []);
 
   const shown = journeys[hovered ?? selected] ?? null;
+  // Picking places makes it easy to ask for a trip between two spots a few
+  // minutes apart, which has no transit answer: say to walk instead.
+  const walkInstead = submitted.from && !journeys.length ? shortWalk(selectedFrom, selectedTo) : null;
   const hasSearched = !!submitted.from;
   const canEarlier = !!(pages.earlierRef ?? data?.earlierRef);
   const canLater = !!(pages.laterRef ?? data?.laterRef);
@@ -229,7 +258,13 @@ export default function PlanJourney() {
                   <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.4" />
                 </svg>
               </span>
-              <p>{hasSearched && !error ? 'No connections found for this search.' : 'Search for a journey to see connections.'}</p>
+              <p>
+                {!hasSearched || error
+                  ? 'Search for a journey to see connections.'
+                  : walkInstead
+                    ? `These are close together: about ${walkInstead.minutes} min on foot (${walkInstead.metres} m).`
+                    : 'No connections found for this search.'}
+              </p>
             </div>
           ) : (
             <>
@@ -266,7 +301,7 @@ export default function PlanJourney() {
 
       <section className="plan-map" aria-label="Map of the selected journey">
         <Suspense fallback={<div className="plan-map-loading">Loading map…</div>}>
-          <JourneyMap journey={shown} from={selectedFrom} to={selectedTo} />
+          <JourneyMap journey={shown} from={selectedFrom} to={selectedTo} onPick={pickOnMap} />
         </Suspense>
         <button
           type="button"
@@ -276,6 +311,9 @@ export default function PlanJourney() {
         >
           {mapLarge ? 'Smaller map' : 'Larger map'}
         </button>
+        {!shown && (
+          <p className="map-overlay plan-map-hint">Tap or click the map to set a start or destination</p>
+        )}
         {shown && (
           <div className="map-overlay plan-map-legend" aria-hidden="true">
             <span><i className="legend-dot legend-origin" /> Start</span>

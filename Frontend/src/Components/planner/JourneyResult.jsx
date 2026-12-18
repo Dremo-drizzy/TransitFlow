@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { formatTime, formatDuration, displayTime, countChanges, getDepartureStatus } from '../../utils/transportUtils';
-import { firstRideLeg } from '../../utils/journey';
+import { firstRideLeg, walkToFirstStop } from '../../utils/journey';
 import { legProduct } from '../../utils/modes';
 import LinePill from '../ui/LinePill';
 import Countdown from '../ui/Countdown';
@@ -25,6 +25,7 @@ function JourneyResult({ journey, index, selected, expanded, now, onSelect, onHo
   const rideStatus = getDepartureStatus(ride?.plannedDeparture, ride?.departure, ride?.cancelled);
   const anyCancelled = legs.some((l) => l.cancelled);
   const riding = legs.filter((l) => !l.walking);
+  const walk = walkToFirstStop(journey);
   const detailsId = `journey-details-${index}`;
 
   return (
@@ -43,7 +44,9 @@ function JourneyResult({ journey, index, selected, expanded, now, onSelect, onHo
         aria-pressed={selected}
         aria-label={`${formatTime(start.time)} to ${formatTime(end.time)}, ${formatDuration(journey.duration)}, ${
           changes === 0 ? 'direct' : `${changes} change${changes > 1 ? 's' : ''}`
-        }, via ${riding.map((l) => l.line?.name).filter(Boolean).join(', ')}. Show on map.`}
+        }, via ${riding.map((l) => l.line?.name).filter(Boolean).join(', ')}${
+          walk ? `, walk to ${walk.stop}` : ''
+        }. Show on map.`}
       >
         <span className="jr-row">
           <span className="jr-times">
@@ -62,6 +65,12 @@ function JourneyResult({ journey, index, selected, expanded, now, onSelect, onHo
         </span>
 
         <TimelineBar journey={journey} />
+
+        {walk && (
+          <span className="jr-walk">
+            Walk {walk.minutes != null ? `${walk.minutes} min ` : ''}to {walk.stop}
+          </span>
+        )}
 
         <span className="jr-row jr-row-bottom">
           <span className="jr-lines">

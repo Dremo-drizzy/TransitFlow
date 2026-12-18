@@ -19,6 +19,21 @@ export function journeyBounds(journey) {
 // not about the two-minute walk to the platform before it.
 export const firstRideLeg = (journey) => (journey?.legs ?? []).find((l) => !l.walking) ?? journey?.legs?.[0];
 
+// The walk before the first ride — "Walk 4 min to Mumford Terminal" — or
+// null when the journey starts by boarding. Minutes are rounded up, and a
+// walk under a minute still reads as one.
+export function walkToFirstStop(journey) {
+  const legs = journey?.legs ?? [];
+  const [first] = legs;
+  if (!first?.walking || legs.length < 2) return null;
+  const stop = first.destination?.name;
+  if (!stop) return null;
+  const start = Date.parse(first.departure ?? first.plannedDeparture);
+  const end = Date.parse(first.arrival ?? first.plannedArrival);
+  const minutes = Number.isNaN(start) || Number.isNaN(end) ? null : Math.max(1, Math.ceil((end - start) / 60000));
+  return { minutes, stop };
+}
+
 /**
  * The proportional timeline bar: one segment per leg, placed and sized by
  * its share of the whole journey, so a 3-minute walk reads as short and a

@@ -1,5 +1,6 @@
 import { pickStation, coordsOf } from '../utils/stations';
 import { regionOfPoint } from '../utils/regions';
+import { isCoordId } from '../utils/places';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -75,10 +76,11 @@ async function fetchFromApi(url, retries = 3) {
 
 // With a region, results are limited to that country and ranked around
 // `near` (the city the app is showing): see Backend/source.js.
-export const searchLocations = async (query, { region, near } = {}) => {
+export const searchLocations = async (query, { region, near, stopsOnly } = {}) => {
     if (!query || query.length < 2) return [];
     const params = new URLSearchParams({ query, fuzzy: 'true', results: '10'});
     if (region) params.set('region', region);
+    if (stopsOnly) params.set('kind', 'stop');
     if (near) params.set('near', `${near.lat.toFixed(4)},${near.lon.toFixed(4)}`);
     const url = `${BASE_URL}/locations?${params}`;
     return await fetchFromApi(url);
@@ -94,7 +96,7 @@ export const resolveStation = async (place) => {
   // A place with a position is searched for in its own country, ranked
   // around where it is; one without (an old saved commute) worldwide.
   const region = coords ? regionOfPoint(coords.lat, coords.lon) : null;
-  const results = await searchLocations(place.name, region ? { region, near: coords } : {});
+  const results = await searchLocations(place.name, region ? { region, near: coords, stopsOnly: true } : {});
   return pickStation(results, { name: place.name, coords });
 };
 
@@ -132,6 +134,9 @@ export const getJourneys = async (params) => {
   if (params.earlierThan) queryParams.append('earlierThan', params.earlierThan);
   else if (params.laterThan) queryParams.append('laterThan', params.laterThan);
   else if (params.departure) queryParams.append('departure', params.departure);
+  // A place or address ("lat,lon") is named after what the person picked.
+  if (params.fromName && isCoordId(params.from)) queryParams.append('fromName', params.fromName);
+  if (params.toName && isCoordId(params.to)) queryParams.append('toName', params.toName);
   if (params.transfers !== undefined) queryParams.append('transfers', params.transfers);
   if (params.accessibility) queryParams.append('accessibility', 'partial');
   for (const key of PRODUCT_FILTER_KEYS) {
@@ -146,6 +151,12 @@ export const getTripDetails = async (tripId) => {
   const params = new URLSearchParams({ stopovers: 'true', polyline: 'true' });
   const url = `${BASE_URL}/trips/${encodeURIComponent(tripId)}?${params}`;
   return await fetchFromApi(url);
+};
+
+// A name for a point on the map: its nearest address or place.
+export const reversePlace = async ({ lat, lon }) => {
+  const url = `${BASE_URL}/places/reverse?${new URLSearchParams({ at: `${lat.toFixed(5)},${lon.toFixed(5)}` })}`;
+  return await fetchFromApi(url, 1);
 };
 
 // Stops inside a map viewport: [minLat, minLon, maxLat, maxLon].

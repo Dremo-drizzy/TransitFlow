@@ -162,8 +162,8 @@ export default function Explore() {
 
         <div className="explore-search">
           <StationAutocomplete
-            label="Jump to a station"
-            placeholder="Search a station"
+            label="Jump to a place"
+            placeholder="Stop, place or address"
             value={query}
             onChange={setQuery}
             selected={picked}

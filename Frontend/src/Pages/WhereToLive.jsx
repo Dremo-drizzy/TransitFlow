@@ -105,7 +105,7 @@ export default function WhereToLive() {
                 </div>
               </div>
             )}
-            <PlacePicker label="Or another station near work or school" value={dest?.id ? dest : null} onChange={(d) => d && setDest(d)} />
+            <PlacePicker label="Or search your work or school" value={dest?.id ? dest : null} onChange={(d) => d && setDest(d)} />
             <div>
               <label className="discover-label" htmlFor="live-arrive">Arrive by ({timeLabel(city)})</label>
               <input
